@@ -149,7 +149,7 @@ export function Header() {
             onClick={() => setContactOpen((value) => !value)}
             className={cn(ctaButton, 'h-11 px-5 text-sm')}
           >
-            Записатися
+            Отримати розрахунок
             <CaretDownIcon
               aria-hidden
               weight="bold"

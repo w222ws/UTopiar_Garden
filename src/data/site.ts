@@ -93,8 +93,8 @@ export const brand = {
    ========================================================================== */
 
 export const business = {
-  city: 'Ваше місто',
-  serviceArea: 'Місто та передмістя',
+  city: 'Дніпропетровська область',
+  serviceArea: 'м. Дніпро та область',
   workHours: 'Щодня, 8:00–21:00',
 } as const;
 
@@ -109,8 +109,8 @@ export interface NavItem {
 
 export const navigation: NavItem[] = [
   { label: 'Послуги', href: '#services' },
-  { label: 'Роботи', href: '#works' },
-  { label: 'Як працюємо', href: '#steps' },
+  { label: 'Галерея', href: '#works' },
+  { label: 'Процес', href: '#steps' },
   { label: 'Відгуки', href: '#reviews' },
   { label: 'Питання', href: '#faq' },
 ];

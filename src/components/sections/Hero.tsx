@@ -207,7 +207,7 @@ export function Hero() {
                     className="group inline-flex items-center justify-center gap-2 py-2 font-display text-sm font-semibold text-forest-900"
                   >
                     <span className="border-b-2 border-forest-900/20 pb-0.5 transition-colors group-hover:border-forest-900">
-                      Що ми робимо
+                      Галерея наших робіт
                     </span>
                     <ArrowDownIcon
                       aria-hidden

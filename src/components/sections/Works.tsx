@@ -1,6 +1,11 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { domAnimation, LazyMotion, m } from 'motion/react';
-import { ArrowLeftIcon, ArrowRightIcon, XIcon } from '@phosphor-icons/react';
+import {
+  ArrowLeftIcon,
+  ArrowRightIcon,
+  ArrowUpIcon,
+  XIcon,
+} from '@phosphor-icons/react';
 import { compare, gallery } from '../../data/works';
 import { cn } from '../../lib/cn';
 
@@ -60,9 +65,17 @@ function Compare({ before, after }: { before: string; after: string }) {
         aria-hidden
         className="pointer-events-none absolute inset-y-0 left-[var(--pos)] w-0.5 -translate-x-1/2 bg-cream-50 shadow-[0_0_0_1px_rgb(17_38_26/0.3)]"
       >
-        <span className="absolute top-1/2 left-1/2 grid size-12 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-lime-400 text-forest-950 shadow-cta sm:size-14">
-          <ArrowLeftIcon aria-hidden weight="bold" className="size-4" />
-          <ArrowRightIcon aria-hidden weight="bold" className="size-4" />
+        <span className="absolute top-1/2 left-1/2 flex size-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center gap-0.5 rounded-full bg-lime-400 text-forest-950 shadow-cta sm:size-14">
+          <ArrowLeftIcon
+            aria-hidden
+            weight="bold"
+            className="size-3.5 sm:size-4"
+          />
+          <ArrowRightIcon
+            aria-hidden
+            weight="bold"
+            className="size-3.5 sm:size-4"
+          />
         </span>
       </div>
 
@@ -123,7 +136,7 @@ function Lightbox({ start, onClose }: { start: number; onClose: () => void }) {
       onClose={onClose}
       onClick={(e) => e.target === dialog.current && onClose()}
       aria-label="Фото робіт"
-      className="fixed inset-0 m-0 size-full max-h-none max-w-none bg-forest-950 p-0 text-cream-50 backdrop:bg-transparent"
+      className="fixed inset-0 m-0 h-dvh w-screen max-h-none max-w-none bg-forest-950 p-0 text-cream-50 backdrop:bg-transparent"
     >
       <div
         ref={strip}
@@ -140,7 +153,7 @@ function Lightbox({ start, onClose }: { start: number; onClose: () => void }) {
               src={src}
               alt={`Робота ${i + 1}`}
               decoding="async"
-              className="max-h-full max-w-full rounded-2xl object-contain"
+              className="max-h-full max-w-full rounded-2xl object-contain sm:max-h-[calc(100dvh-8rem)] sm:max-w-[calc(100vw-9rem)]"
             />
           </div>
         ))}
@@ -237,9 +250,14 @@ export function Works() {
         />
 
         <div className={cn(wrap, 'relative')}>
-          <m.h2 {...reveal()} className="text-h2 text-cream-50">
-            Наші <span className="text-lime-400">роботи</span>
-          </m.h2>
+          <m.div {...reveal()}>
+            <h2 className="text-h2 text-cream-50">
+              Галерея наших <span className="text-lime-400">робіт</span>
+            </h2>
+            <p className="mt-3 max-w-xl text-base text-cream-100/70 sm:text-lg">
+              Приклади догляду та перевтілення ділянок наших клієнтів
+            </p>
+          </m.div>
 
           {compare && (
             <m.div {...reveal(0.1)} className="mt-8 lg:mt-12">
@@ -255,6 +273,23 @@ export function Works() {
               <Gallery onOpen={setOpen} />
             </m.div>
           )}
+
+          <m.div
+            {...reveal(0.1)}
+            className="mt-10 flex justify-center lg:mt-14"
+          >
+            <a
+              href="#steps"
+              className="group inline-flex min-h-14 items-center justify-center gap-3 rounded-full bg-lime-400 px-7 py-3 text-center font-display text-base font-semibold text-forest-950 shadow-cta transition-[translate,scale,background-color] duration-200 hover:-translate-y-0.5 hover:bg-lime-300 active:scale-[0.97]"
+            >
+              Розрахувати вартість мого замовлення
+              <ArrowUpIcon
+                aria-hidden
+                weight="bold"
+                className="size-4 shrink-0 transition-transform duration-200 group-hover:-translate-y-0.5"
+              />
+            </a>
+          </m.div>
         </div>
 
         {open !== null && (
