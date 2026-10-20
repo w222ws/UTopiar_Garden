@@ -204,7 +204,7 @@ export function Services() {
 
             <div className="relative mt-3 lg:mt-0">
               {/* Мінімальний виїзд: плашка лежить на межі зеленого фону і білої панелі */}
-              <p className="absolute top-0 left-1/2 z-10 -translate-x-1/2 -translate-y-1/2 rounded-full bg-cream-100/80 px-4 py-2 text-sm whitespace-nowrap text-forest-900/70 ring-1 ring-forest-900/10 sm:left-auto sm:right-9 sm:translate-x-0">
+              <p className="absolute top-0 left-1/2 z-10 -translate-x-1/2 -translate-y-1/2 rounded-full text bg-lime-400 px-4 py-2 text-sm whitespace-nowrap text-forest-900/70 ring-1 ring-forest-900/10 sm:left-auto sm:right-9 sm:translate-x-0">
                 {visitLabel}{' '}
                 <span className="font-display font-semibold text-forest-900">
                   від {money(MIN_VISIT_PRICE)} грн
