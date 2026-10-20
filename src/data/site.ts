@@ -110,7 +110,7 @@ export interface NavItem {
 export const navigation: NavItem[] = [
   { label: 'Послуги', href: '#services' },
   { label: 'Галерея', href: '#works' },
-  { label: 'Процес', href: '#steps' },
+  { label: 'Розрахунок вартості', href: '#steps' },
   { label: 'Відгуки', href: '#reviews' },
   { label: 'Питання', href: '#faq' },
 ];
