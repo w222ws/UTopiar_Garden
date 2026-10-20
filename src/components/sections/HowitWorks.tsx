@@ -1,6 +1,7 @@
 import { domAnimation, LazyMotion, m } from 'motion/react';
 import { InfoIcon } from '@phosphor-icons/react';
 import { FaTelegram, FaViber, FaWhatsapp } from 'react-icons/fa6';
+import { howItWorks } from '../../data/howitworks';
 import { contacts } from '../../data/site';
 import { cn } from '../../lib/cn';
 
@@ -18,27 +19,7 @@ const reveal = (delay = 0) => ({
   transition: { duration: 0.6, delay, ease: EASE },
 });
 
-/* Тексти етапів */
-const online = {
-  title: 'Швидка онлайн-оцінка за 15 хвилин',
-  badge: 'Безкоштовно',
-  steps: [
-    'Надішліть фото або відео ділянки у зручний для вас месенджер',
-    'Отримайте попередній розрахунок і зорієнтуйтеся у діапазоні вартості',
-    'Поставте запитання майстру та узгодьте зручний час для огляду саду',
-  ],
-};
-
-const visit = {
-  title: 'Виїзд майстра на ділянку',
-  steps: [
-    'Огляд усіх прихованих нюансів: оцінка стану рослин, газону та щільності насаджень наживо',
-    'Точні виміри території та визначення повного обсягу робіт',
-    'Професійна консультація щодо сезонного догляду й обробок',
-    'Остаточний кошторис: формування точної вартості без сюрпризів під час роботи',
-  ],
-  note: 'Вартість виїзду узгоджується індивідуально та зараховується у вартість робіт при оформленні замовлення (виїзд стає безкоштовним).',
-};
+const { heading, divider, online, chat, visit, footnote } = howItWorks;
 
 const bigNumber =
   'pointer-events-none absolute top-9 right-5 font-display text-[6.5rem] leading-none font-extrabold select-none sm:top-10 sm:right-8 sm:text-[8.5rem]';
@@ -165,7 +146,7 @@ function ChatMock() {
                     U
                   </span>
                   <p className="font-display text-xs font-bold text-forest-900">
-                    UTopiar Garden
+                    {chat.name}
                   </p>
                 </div>
 
@@ -220,14 +201,16 @@ function ChatMock() {
                       </text>
                     </svg>
                     <span>
-                      <b className="font-display text-forest-900">15 хвилин</b>
+                      <b className="font-display text-forest-900">
+                        {chat.timeBig}
+                      </b>
                       <br />
-                      орієнтовний прорахунок
+                      {chat.timeCaption}
                     </span>
                   </div>
 
                   <div className="max-w-full self-start rounded-2xl rounded-bl-md border border-forest-900/10 bg-white px-3.5 py-2.5 text-[0.8125rem] leading-snug whitespace-nowrap text-ink-900">
-                    Відповімо на всі запитання
+                    {chat.reply}
                   </div>
                 </div>
 
@@ -423,29 +406,23 @@ export function HowItWorks() {
     <LazyMotion features={domAnimation} strict>
       <section id="steps" className="bg-grain py-16 sm:py-20 lg:py-28">
         <div className={wrap}>
-          <m.div
-            {...reveal()}
-            className="flex flex-col items-start gap-6 lg:flex-row lg:items-end lg:justify-between"
-          >
+          <m.div {...reveal()} className="relative">
             <h2 className="text-h2 max-w-2xl">
-              Дізнайтеся <span className="text-forest-600">вартість</span> робіт
-              для вашого саду
+              {heading.before}{' '}
+              <span className="text-forest-600">{heading.accent}</span>{' '}
+              {heading.after}
             </h2>
 
-            {/* Скляна плашка: два кольорових кола за нею, щоб скло було видно */}
-            <div className="relative shrink-0 px-2 py-6">
-              <span
-                aria-hidden
-                className="absolute top-0 left-10 size-14 rounded-full bg-[radial-gradient(circle_at_35%_30%,#d8f08a,#9cc933)]"
-              />
-              <span
-                aria-hidden
-                className="absolute right-8 bottom-0 size-11 rounded-full bg-[radial-gradient(circle_at_35%_30%,#5f9b75,#285038)]"
-              />
-              <p className="relative rounded-full border border-white/80 bg-white/30 px-5 py-3 text-sm font-medium whitespace-nowrap text-forest-950 shadow-[0_10px_30px_-10px_rgb(31_61_43/0.45),inset_0_1px_0_rgb(255_255_255/0.9),inset_0_-1px_0_rgb(255_255_255/0.35)] backdrop-blur-xl backdrop-saturate-150 sm:text-base">
-                Мінімальний виїзд на об'єкт{' '}
-                <span className="font-display font-bold">від 2 000 грн</span>
-              </p>
+            {/* 3D-кулі: об'ємні, з бліком і тінню, без анімації */}
+            <div
+              aria-hidden
+              className="pointer-events-none absolute top-1/2 right-0 hidden h-32 w-56 -translate-y-1/2 sm:block lg:right-6"
+            >
+              <span className="absolute top-2 left-6 size-20 rounded-full bg-[radial-gradient(circle_at_32%_26%,#f4fcd0,#b9e04a_42%,#78a31c)] shadow-[inset_-8px_-10px_16px_rgb(31_61_43/0.28),0_22px_26px_-12px_rgb(31_61_43/0.5)]" />
+              <span className="absolute top-3 left-[3.1rem] h-4 w-7 -rotate-[24deg] rounded-full bg-white/70" />
+              <span className="absolute right-4 bottom-1 size-14 rounded-full bg-[radial-gradient(circle_at_32%_26%,#8fc4a0,#357050_45%,#173323)] shadow-[inset_-6px_-8px_12px_rgb(0_0_0/0.35),0_18px_22px_-10px_rgb(31_61_43/0.55)]" />
+              <span className="absolute right-[3.9rem] bottom-[2.9rem] h-3 w-5 -rotate-[24deg] rounded-full bg-white/45" />
+              <span className="absolute top-0 right-9 size-8 rounded-full bg-[radial-gradient(circle_at_32%_26%,#fff,#e7e2cf_55%,#b9b296)] shadow-[inset_-4px_-5px_8px_rgb(60_50_20/0.25),0_12px_16px_-8px_rgb(31_61_43/0.4)]" />
             </div>
           </m.div>
 
@@ -466,7 +443,7 @@ export function HowItWorks() {
                   {online.badge}
                 </span>
                 <span className="font-display text-xs font-semibold tracking-widest text-lime-400 uppercase">
-                  Етап 1
+                  {online.label}
                 </span>
               </div>
               <h3 className="relative mt-4 max-w-[17rem] text-xl font-bold text-cream-50 sm:max-w-sm sm:text-2xl">
@@ -522,14 +499,14 @@ export function HowItWorks() {
               aria-hidden
               className="absolute top-1/2 left-1/2 z-10 grid size-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-4 border-cream-100 bg-lime-400 font-display text-sm font-extrabold text-forest-950 shadow-cta max-lg:hidden"
             >
-              або
+              {divider}
             </span>
             <div
               aria-hidden
               className="-my-3 grid place-items-center lg:hidden"
             >
               <span className="grid size-12 place-items-center rounded-full border-4 border-cream-100 bg-lime-400 font-display text-sm font-extrabold text-forest-950 shadow-cta">
-                або
+                {divider}
               </span>
             </div>
 
@@ -546,7 +523,7 @@ export function HowItWorks() {
                   2
                 </span>
                 <span className="relative font-display text-xs font-semibold tracking-widest text-forest-600 uppercase">
-                  Етап 2
+                  {visit.label}
                 </span>
                 <h3 className="relative mt-4 max-w-[17rem] text-xl font-bold sm:max-w-sm sm:text-2xl">
                   {visit.title}
@@ -577,9 +554,7 @@ export function HowItWorks() {
             >
               <InfoIcon weight="bold" className="size-4" />
             </span>
-            Кожен сад унікальний. Фіксовану вартість озвучуємо після оцінки фото
-            чи відео або виїзду на об’єкт — без прихованих доплат під час
-            роботи.
+            {footnote}
           </m.p>
         </div>
       </section>

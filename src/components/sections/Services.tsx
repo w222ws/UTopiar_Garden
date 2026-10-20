@@ -11,12 +11,14 @@ import {
   CalendarCheckIcon,
   CheckCircleIcon,
   InfoIcon,
+  WarningCircleIcon,
   PlantIcon,
 } from '@phosphor-icons/react';
 import {
   MIN_VISIT_PRICE,
   priceNote,
   serviceGroups,
+  visitLabel,
   type IconName,
 } from '../../data/services';
 import { cn } from '../../lib/cn';
@@ -202,12 +204,9 @@ export function Services() {
 
             <div className="relative mt-3 lg:mt-0">
               {/* Мінімальний виїзд: плашка лежить на межі зеленого фону і білої панелі */}
-              <p
-                className="absolute top-0 left-1/2 z-10 -translate-x-1/2 -translate-y-1/2 rounded-full bg-lime-400 px-4 py-2 text-sm font-medium whitespace-nowrap text-forest-950 shadow-cta sm:left-auto sm:right-9 sm:translate-x-0"
-                aria-label={`Мінімальна вартість виїзду на об'єкт від ${money(MIN_VISIT_PRICE)} гривень`}
-              >
-                Мінімальний виїзд на об'єкт{' '}
-                <span className="font-display font-bold">
+              <p className="absolute top-0 left-1/2 z-10 -translate-x-1/2 -translate-y-1/2 rounded-full bg-cream-100/80 px-4 py-2 text-sm whitespace-nowrap text-forest-900/70 ring-1 ring-forest-900/10 sm:left-auto sm:right-9 sm:translate-x-0">
+                {visitLabel}{' '}
+                <span className="font-display font-semibold text-forest-900">
                   від {money(MIN_VISIT_PRICE)} грн
                 </span>
               </p>
@@ -220,7 +219,7 @@ export function Services() {
                 {/* Водяний знак з номером категорії */}
                 <span
                   aria-hidden
-                  className="pointer-events-none absolute top-16 right-4 font-display text-[8rem] leading-none font-extrabold text-forest-900/[0.06] select-none sm:top-20 sm:text-[10rem]"
+                  className="pointer-events-none absolute top-3 right-4 font-display text-[5.5rem] leading-none font-extrabold text-forest-900/[0.07] [text-shadow:2px_2px_0_rgb(255_255_255/0.95),-1px_-1px_0_rgb(31_61_43/0.07)] select-none sm:top-4 sm:right-8 sm:text-[9rem]"
                 >
                   {active + 1}
                 </span>
@@ -268,12 +267,12 @@ export function Services() {
                                 {money(row.price)}
                               </span>
                               <span className="ml-1 text-sm text-ink-500">
-                                грн / {row.unit}
+                                грн{row.unit ? ` / ${row.unit}` : ''}
                               </span>
                             </>
                           ) : (
                             <span className="inline-block rounded-full bg-clay-500/12 px-3 py-1 font-display text-xs font-semibold text-clay-500">
-                              Індивідуально
+                              {row.priceLabel ?? 'Індивідуально'}
                             </span>
                           )}
                         </p>
@@ -299,6 +298,17 @@ export function Services() {
                         ))}
                       </ul>
                     </div>
+                  )}
+
+                  {group.includesNote && (
+                    <p className="mt-4 flex items-start gap-2.5 text-ink-900">
+                      <WarningCircleIcon
+                        aria-hidden
+                        weight="bold"
+                        className="mt-0.5 size-5 shrink-0 text-forest-600"
+                      />
+                      {group.includesNote}
+                    </p>
                   )}
                 </div>
               </div>
