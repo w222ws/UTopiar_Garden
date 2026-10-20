@@ -17,7 +17,7 @@ const TELEGRAM_USERNAME = 'EvtushenkoJenya';
 
 /** Номер для Viber і WhatsApp, зазвичай той самий, що й телефон */
 const VIBER_NUMBER_E164 = '0637309392';
-const WHATSAPP_NUMBER_E164 = '0637309392';
+const WHATSAPP_NUMBER_E164 = '380637309392';
 
 /* ==========================================================================
    2. ПОХІДНІ ПОСИЛАННЯ: вручну не чіпати
