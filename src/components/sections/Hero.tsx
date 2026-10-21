@@ -221,7 +221,7 @@ export function Hero() {
               </div>
             </div>
 
-            {/* Фото: ч/б → яркое с первым скролом */}
+            {/* Фото: ч/б → яркое с первым скроломм */}
             <div className="relative order-2">
               <HeroPhoto bright={bright} />
             </div>
