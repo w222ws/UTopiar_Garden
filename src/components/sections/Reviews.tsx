@@ -24,7 +24,6 @@ const reveal = (delay = 0) => ({
   transition: { duration: 0.7, delay, ease: [0.22, 1, 0.36, 1] as const },
 });
 
-/* Як лежать картки в стопці: верхня рівно, нижні виглядають віялом */
 const REST = [
   'translate3d(0,0,0) rotate(0deg)',
   'translate3d(0,16px,0) rotate(-3.5deg) scale(0.95)',
@@ -32,7 +31,6 @@ const REST = [
 ];
 const REST_HIDDEN = 'translate3d(0,32px,0) scale(0.9)';
 
-/* Три кольори карток, щоб стопка виглядала живою */
 const tones = [
   {
     card: 'bg-cream-50 text-ink-900',
@@ -154,11 +152,6 @@ function Card({ review, index }: { review?: Review; index: number }) {
   );
 }
 
-/*
-  Стопка карток. Верхню можна тягнути пальцем (або мишкою) в будь-який бік:
-  відпустив далеко, і вона відлітає та лягає вниз стопки.
-  Поки тягнеш, позицію пишемо прямо в DOM (без React-стану), тож жодних лагів.
-*/
 export function Reviews() {
   const count = Math.max(MIN_CARDS, reviews.length);
   const cards = Array.from({ length: count }, (_, i) => reviews[i]);
@@ -186,7 +179,6 @@ export function Reviews() {
     card.style.transition = 'transform 0.3s ease-in';
     card.style.transform = `translate3d(${dir * window.innerWidth}px,0,0) rotate(${dir * 28}deg)`;
     window.setTimeout(() => {
-      /* Без анімації переносимо картку вниз стопки, потім повертаємо плавність */
       card.style.transition = 'none';
       setOrder((o) => [...o.slice(1), o[0]]);
       requestAnimationFrame(() =>
@@ -238,7 +230,7 @@ export function Reviews() {
     drag.current = null;
     if (!s) return;
     const speed = Math.abs(s.dx) / Math.max(1, Date.now() - s.t);
-    if (!s.active) fly(-1); /* тап по картці: наступна */
+    if (!s.active) fly(-1);
     else if (Math.abs(s.dx) > 70 || speed > 0.5) fly(s.dx > 0 ? 1 : -1);
     else back();
   };
@@ -279,7 +271,6 @@ export function Reviews() {
             Відгуки
           </m.h2>
 
-          {/* Стопка */}
           <m.div
             {...reveal(0.1)}
             className="lg:col-start-2 lg:row-span-2 lg:row-start-1"
@@ -335,7 +326,6 @@ export function Reviews() {
             </span>
           </m.p>
 
-          {/* Запрошення залишити відгук: зорі «запалюються» по черзі */}
           <m.a
             {...reveal(0.15)}
             href={reviewLink}

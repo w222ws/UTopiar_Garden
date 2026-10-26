@@ -1,14 +1,3 @@
-/* Послуги та ціни. Правити тут: компонент Services нічого не рахує, лише показує.
-
-   Рядок послуги:
-   - name      назва
-   - price     число; без price показується priceLabel (або "Індивідуально")
-   - from      true → перед ціною пишемо "від"
-   - unit      "м.п.", "м²", "сотка"... Без unit буде просто "від 200 грн"
-   - priceLabel текст замість ціни, наприклад "Договірна"
-   - note      дрібний рядок під назвою
-   Порядок рядків у файлі = порядок на сайті. */
-
 export interface ServiceItem {
   name: string;
   price?: number;
@@ -22,23 +11,20 @@ export type IconName = 'plant' | 'grass' | 'broom' | 'calendar';
 
 export interface ServiceGroup {
   id: string;
-  /** Коротка назва для вкладки на телефоні */
   short: string;
   title: string;
   subtitle?: string;
   icon: IconName;
   items: ServiceItem[];
-  /** Для абонемента: що входить (зелений блок) */
+
   includes?: string[];
-  /** Рядок під зеленим блоком */
+
   includesNote?: string;
 }
 
-/* Плашка на межі зеленого фону і білої панелі */
 export const MIN_VISIT_PRICE = 2000;
 export const visitLabel = 'Вартість замовлення —';
 
-/* Рядок під прайсом */
 export const priceNote =
   'Вказані ціни є орієнтовними. Кінцева вартість за сотку чи рослину залежить від загального обсягу робіт, розміру та стану насаджень.';
 

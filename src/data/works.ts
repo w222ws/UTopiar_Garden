@@ -1,23 +1,3 @@
-/*
-  Роботи. Заглушок немає: що лежить у src/assets/works/, те й показується.
-
-  Формат усіх файлів: AVIF.
-
-  До / після (один слайдер):
-    src/assets/works/before.avif
-    src/assets/works/after.avif
-  Обидва фото в одному кадрі й одного розміру, щоб лінія збігалася.
-
-  Галерея (до 10 фото, порядок за номером):
-    src/assets/works/01.avif
-    src/assets/works/02.avif
-    ...
-    src/assets/works/10.avif
-
-  Немає before/after: слайдера в секції не буде.
-  Немає фото галереї: галереї не буде. Секція сама зникне, якщо порожня.
-*/
-
 const files = import.meta.glob('../assets/works/*.avif', {
   eager: true,
   query: '?url',

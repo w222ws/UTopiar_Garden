@@ -3,10 +3,9 @@ import { ArrowUpIcon, ClockIcon, MapPinIcon } from '@phosphor-icons/react';
 import { FaTelegram, FaViber, FaWhatsapp } from 'react-icons/fa6';
 import { brand, business, contacts, navigation } from '../../data/site';
 
-/* Автор сайту. Вистав свій Telegram у посилання нижче. */
 const DEVELOPER = {
   name: 'Tarasov Kyrylo',
-  telegram: 'https://t.me/your_telegram',
+  telegram: 'https://t.me/off044',
 };
 
 const heading =
@@ -20,15 +19,9 @@ const messengers = [
   { c: contacts.whatsapp, name: 'WhatsApp', Icon: FaWhatsapp },
 ];
 
-/*
-  Футер: «пагорб» зверху, великий телефон, розділи, контакти, права й автор сайту.
-  Стоїть у App.tsx після </main>. У index.css в body більше немає запасу знизу,
-  тому футер лягає рівно в нижній край екрана.
-*/
 export function Footer() {
   return (
     <footer className="relative overflow-hidden rounded-t-[2rem] bg-forest-950 pb-[env(safe-area-inset-bottom)] text-cream-50 sm:rounded-t-[3rem]">
-      {/* Пагорби й сонце: статичні фігури, без анімації */}
       <div
         aria-hidden
         className="pointer-events-none absolute inset-x-0 top-0 h-40 overflow-hidden"
@@ -39,7 +32,6 @@ export function Footer() {
       </div>
 
       <div className="relative mx-auto w-full max-w-6xl px-4 pt-24 sm:px-6 sm:pt-28 lg:px-8">
-        {/* Телефон великою кнопкою */}
         <a
           href={contacts.phone.href}
           aria-label={`${contacts.phone.label} ${contacts.phone.display}`}
@@ -170,7 +162,6 @@ export function Footer() {
         </div>
       </div>
 
-      {/* Смуга скошеного газону по самому низу */}
       <div
         aria-hidden
         className="h-2.5"

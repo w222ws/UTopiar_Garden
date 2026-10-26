@@ -12,17 +12,9 @@ import { cn } from '../../lib/cn';
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
-/*
-  Кадр фото на телефоне.
-  TREE_TOP: на скільки відсотків зверху фото (0 = край неба, 100 = низ) знаходиться
-  верхівка фіолетово-червоного дерева. Кадр на телефоні починається саме з цієї точки,
-  тож нижче дерева видно кущі й газон. Більше число = фото ще нижче, видно менше неба.
-  Максимум корисного значення 40: це вже самий низ фото.
-*/
 const TREE_TOP = 25;
 const MOBILE_FOCUS_Y = Math.min(100, (TREE_TOP / 40) * 100);
 
-/* Анимации текста: только opacity и transform, поэтому на телефоне плавно */
 const container: Variants = {
   hidden: {},
   show: { transition: { staggerChildren: 0.09, delayChildren: 0.05 } },
@@ -33,18 +25,12 @@ const rise: Variants = {
   show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: EASE } },
 };
 
-/* Строка заголовка выезжает из-под «маски» */
 const lineUp: Variants = {
   hidden: { y: '108%' },
   show: { y: '0%', transition: { duration: 0.85, ease: EASE } },
 };
 
 const headingLine = 'block overflow-hidden pb-[0.1em]';
-
-/* ==========================================================================
-   Экран загрузки (см. index.html) шлёт событие "app:ready", когда поднимается.
-   До этого момента анимации Hero ждут, чтобы их было видно.
-   ========================================================================== */
 
 const isLoading = () =>
   typeof document !== 'undefined' &&
@@ -57,7 +43,6 @@ function useAppReady() {
     if (ready) return;
     const onReady = () => setReady(true);
     window.addEventListener('app:ready', onReady, { once: true });
-    // на случай, если событие прилетело между рендером и подпиской
     const frame = requestAnimationFrame(() => {
       if (!isLoading()) onReady();
     });
@@ -69,11 +54,6 @@ function useAppReady() {
 
   return ready;
 }
-
-/* ==========================================================================
-   Фото: при заході майже чорно-біле (не на 100%), з першим скролом
-   (колесо, палець, клавіші) плавно стає яскравим. Тільки CSS-перехід filter.
-   ========================================================================== */
 
 function useFirstScroll(ready: boolean) {
   const [scrolled, setScrolled] = useState(false);
@@ -93,7 +73,6 @@ function useFirstScroll(ready: boolean) {
     return () => events.forEach((e) => window.removeEventListener(e, done));
   }, []);
 
-  /* Только десктоп: через 0,5 с после появления страницы фото само становится цветным */
   useEffect(() => {
     if (!ready || !window.matchMedia('(min-width: 1024px)').matches) return;
     const id = window.setTimeout(() => setScrolled(true), 700);
@@ -139,7 +118,6 @@ export function Hero() {
             variants={container}
             className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 pt-6 pb-16 sm:px-6 lg:grid lg:grid-cols-[1.15fr_1fr] lg:items-center lg:gap-16 lg:px-8 lg:pt-10 lg:pb-24"
           >
-            {/* На мобильном обёртка «растворяется», и блоки встают в порядок через order */}
             <div className="contents lg:block">
               <div className="order-1 text-center lg:text-left">
                 <m.p
@@ -221,7 +199,6 @@ export function Hero() {
               </div>
             </div>
 
-            {/* Фото: ч/б → яркое с первым скроломм */}
             <div className="relative order-2">
               <HeroPhoto bright={bright} />
             </div>

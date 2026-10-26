@@ -15,13 +15,13 @@ export const brand = {
 
 export interface Contact {
   id: ContactId;
-  /** Назва для підписів і aria-label */
+
   label: string;
-  /** Що показуємо користувачу */
+
   display: string;
-  /** Куди веде посилання */
+
   href: string;
-  /** Чи відкривати в новій вкладці (для месенджерів так) */
+
   external: boolean;
 }
 
@@ -56,7 +56,6 @@ export const contacts: Record<ContactId, Contact> = {
   },
 };
 
-/** Порядок, у якому контакти показуються в UI */
 export const contactList: Contact[] = [
   contacts.phone,
   contacts.telegram,

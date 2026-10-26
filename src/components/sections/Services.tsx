@@ -31,7 +31,6 @@ type IconProps = {
   'aria-hidden'?: boolean;
 };
 
-/* Газон: широкі смужки трави на лінії землі (а не листок) */
 function GrassIcon({ className }: IconProps) {
   return (
     <svg
@@ -59,7 +58,6 @@ const money = (value: number) => value.toLocaleString('uk-UA');
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
-/* Одно мягкое появление блока: только opacity + небольшой сдвиг */
 const fadeUp = (delay = 0) => ({
   initial: { opacity: 0, y: 16 },
   whileInView: { opacity: 1, y: 0 },
@@ -67,7 +65,6 @@ const fadeUp = (delay = 0) => ({
   transition: { duration: 0.8, delay, ease: EASE },
 });
 
-/* Слово плавно выезжает из-под маски: только transform */
 function Word({
   children,
   index,
@@ -119,7 +116,6 @@ export function Services() {
         id="services"
         className="relative overflow-hidden bg-forest-900 py-16 text-cream-50 sm:py-20 lg:py-28"
       >
-        {/* Смуги газону на фоні: статичний градієнт, без навантаження на GPU */}
         <div
           aria-hidden
           className="pointer-events-none absolute inset-0 opacity-60"
@@ -128,7 +124,7 @@ export function Services() {
               'repeating-linear-gradient(90deg, transparent 0 88px, rgb(255 255 255 / 0.025) 88px 176px)',
           }}
         />
-        {/* Свечение в углу: готовый градиент вместо blur, на телефонах blur тяжёлый */}
+
         <div
           aria-hidden
           className="pointer-events-none absolute -top-32 -right-24 size-[26rem]"
@@ -146,12 +142,10 @@ export function Services() {
             </Word>
           </h2>
 
-          {/* Вкладки + панель: один общий блок, одно появление */}
           <m.div
             {...fadeUp()}
             className="mt-10 grid gap-6 lg:grid-cols-[19rem_1fr]"
           >
-            {/* Телефон: сетка 2×2, все четыре вкладки видны сразу, большие зоны нажатия */}
             <div
               ref={tabsRef}
               role="tablist"
@@ -203,7 +197,6 @@ export function Services() {
             </div>
 
             <div className="relative mt-3 lg:mt-0">
-              {/* Мінімальний виїзд: плашка лежить на межі зеленого фону і білої панелі */}
               <p className="absolute top-0 left-1/2 z-10 -translate-x-1/2 -translate-y-1/2 rounded-full text bg-lime-400 px-4 py-2 text-sm whitespace-nowrap text-forest-900/70 ring-1 ring-forest-900/10 sm:left-auto sm:right-9 sm:translate-x-0">
                 {visitLabel}{' '}
                 <span className="font-display font-semibold text-forest-900">
@@ -216,7 +209,6 @@ export function Services() {
                 aria-labelledby={`tab-${group.id}`}
                 className="rounded-leaf relative overflow-hidden bg-cream-50 p-5 pt-9 text-ink-900 shadow-lift sm:p-9 sm:pt-12"
               >
-                {/* Водяний знак з номером категорії */}
                 <span
                   aria-hidden
                   className="pointer-events-none absolute top-3 right-4 font-display text-[5.5rem] leading-none font-extrabold text-forest-900/[0.07] [text-shadow:2px_2px_0_rgb(255_255_255/0.95),-1px_-1px_0_rgb(31_61_43/0.07)] select-none sm:top-4 sm:right-8 sm:text-[9rem]"
@@ -224,7 +216,6 @@ export function Services() {
                   {active + 1}
                 </span>
 
-                {/* При смене вкладки весь контент один раз мягко проявляется (CSS, без JS-анимаций) */}
                 <div
                   key={group.id}
                   className="relative animate-[fade-up_0.4s_ease-out_both]"

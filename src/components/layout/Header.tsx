@@ -9,7 +9,6 @@ import logo from '../../assets/logo.svg';
 import { business, contacts, navigation } from '../../data/site';
 import { cn } from '../../lib/cn';
 
-/* Общие классы, чтобы не повторять по файлу */
 const wrap = 'mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8';
 
 const ctaButton =
@@ -42,8 +41,6 @@ export function Header() {
     };
   }, [contactOpen]);
 
-  /* Фон шапки появляется после небольшого скролла.
-     Слушатель passive + rAF, состояние меняется только при смене значения. */
   useEffect(() => {
     let frame = 0;
     const update = () => {
@@ -62,8 +59,6 @@ export function Header() {
     };
   }, []);
 
-  /* Пока меню открыто: страница не скроллится, Escape закрывает,
-     при переходе на десктопную ширину меню закрывается само. */
   useEffect(() => {
     if (!open) return;
 
@@ -90,8 +85,6 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-50">
-      {/* Фон: сверху его нет, при скролле или открытом меню плавно появляется.
-          Blur только на десктопе, на телефонах он тяжёлый для GPU. */}
       <div
         aria-hidden
         className={cn(
@@ -119,7 +112,6 @@ export function Header() {
           />
         </a>
 
-        {/* Навигация: десктоп */}
         <nav aria-label="Основна навігація" className="hidden lg:block">
           <ul className="flex items-center gap-1">
             {navigation.map((item) => (
@@ -139,7 +131,6 @@ export function Header() {
           </ul>
         </nav>
 
-        {/* Справа: десктоп. Кнопка раскрывает мини-меню с тремя мессенджерами */}
         <div ref={contactRef} className="relative hidden shrink-0 lg:block">
           <button
             type="button"
@@ -201,15 +192,12 @@ export function Header() {
             ))}
           </div>
         </div>
-
-        {/* Справа: мобильный (звонок + бургер) */}
         <div className="flex items-center gap-2 lg:hidden">
           <a
             href={contacts.phone.href}
             aria-label={contacts.phone.label}
             className="relative grid size-11 place-items-center rounded-full bg-lime-400 text-forest-950 shadow-cta transition-[scale] duration-200 active:scale-95"
           >
-            {/* Пульсирующее кольцо: только transform + opacity */}
             <span
               aria-hidden
               className="absolute inset-0 animate-ring rounded-full bg-lime-400"
@@ -229,7 +217,6 @@ export function Header() {
             onClick={() => setOpen((value) => !value)}
             className="grid size-11 place-items-center rounded-full bg-forest-900 text-cream-50 transition-[scale] duration-200 active:scale-95"
           >
-            {/* Две полоски → крестик */}
             <span aria-hidden className="relative block h-2.5 w-5">
               <span
                 className={cn(
@@ -248,8 +235,6 @@ export function Header() {
         </div>
       </div>
 
-      {/* Мобильное меню на весь экран. Анимация: только opacity + translate (GPU).
-          top-16 = высота шапки на мобильном. */}
       <div
         id="mobile-menu"
         style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}

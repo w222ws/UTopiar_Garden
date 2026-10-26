@@ -18,11 +18,6 @@ const reveal = (delay = 0) => ({
   transition: { duration: 0.7, delay, ease: [0.22, 1, 0.36, 1] as const },
 });
 
-/* ==========================================================================
-   До / після. Один нативний range-input поверх фото: браузер сам ловить
-   дотик, вертикальна прокрутка сторінки працює. Позицію пишемо в CSS-змінну
-   прямо в DOM, без React-стану, тому на телефоні не лагає.
-   ========================================================================== */
 function Compare({ before, after }: { before: string; after: string }) {
   const box = useRef<HTMLDivElement>(null);
 
@@ -60,7 +55,6 @@ function Compare({ before, after }: { before: string; after: string }) {
         Після
       </span>
 
-      {/* Лінія і ручка */}
       <div
         aria-hidden
         className="pointer-events-none absolute inset-y-0 left-[var(--pos)] w-0.5 -translate-x-1/2 bg-cream-50 shadow-[0_0_0_1px_rgb(17_38_26/0.3)]"
@@ -79,7 +73,6 @@ function Compare({ before, after }: { before: string; after: string }) {
         </span>
       </div>
 
-      {/* Підказка зникає після першого руху */}
       <span className="pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-forest-950/75 px-4 py-2 font-display text-xs font-semibold whitespace-nowrap text-cream-50 transition-opacity duration-500 group-data-[touched]/cmp:opacity-0 sm:text-sm">
         Потягніть повзунок
       </span>
@@ -97,10 +90,6 @@ function Compare({ before, after }: { before: string; after: string }) {
   );
 }
 
-/* ==========================================================================
-   Перегляд фото на весь екран. Нативний <dialog> (фокус і Esc з коробки),
-   всередині стрічка зі scroll-snap: на телефоні гортається пальцем, без JS.
-   ========================================================================== */
 function Lightbox({ start, onClose }: { start: number; onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const strip = useRef<HTMLDivElement>(null);
@@ -174,7 +163,6 @@ function Lightbox({ start, onClose }: { start: number; onClose: () => void }) {
         <XIcon aria-hidden weight="bold" className="size-5" />
       </button>
 
-      {/* Стрілки лише там, де є мишка */}
       <button
         type="button"
         onClick={() => go(-1)}
@@ -195,10 +183,6 @@ function Lightbox({ start, onClose }: { start: number; onClose: () => void }) {
   );
 }
 
-/* ==========================================================================
-   Галерея: звичайна сітка однакових плиток. Тап/клік відкриває фото на весь екран.
-   2 колонки на телефоні, 5 на десктопі: для 10 фото рядки виходять рівними.
-   ========================================================================== */
 function Gallery({ onOpen }: { onOpen: (i: number) => void }) {
   return (
     <ul className="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-5">

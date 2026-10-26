@@ -8,10 +8,6 @@ import { Works } from './components/sections/Works';
 import { Services } from './components/sections/Services';
 import { navigation } from './data/site';
 
-/**
- * Секции после Hero пока временные заглушки, чтобы проверить шапку (скролл и якоря).
- * Дальше заменим на реальные секции.
- */
 export default function App() {
   return (
     <>

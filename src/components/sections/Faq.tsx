@@ -18,11 +18,6 @@ const reveal = (delay = 0) => ({
 const ctaButton =
   'inline-flex h-12 items-center justify-center gap-2 rounded-full px-5 font-display text-sm font-semibold transition-[translate,scale,background-color] duration-200 hover:-translate-y-0.5 active:scale-[0.97]';
 
-/*
-  FAQ як переписка. Питання клієнта — салатові «бульбашки», відповідь майстра
-  з'являється під обраним: три точки «друкує…» (CSS) і потім текст.
-  Жодних таймерів і анімації розмірів: усе на opacity і transform.
-*/
 export function Faq() {
   const [open, setOpen] = useState(0);
 
@@ -88,7 +83,6 @@ export function Faq() {
               </a>
             </div>
 
-            {/* Декор для десктопа: великий знак питання та картка з оцінкою. Статичний, без анімацій. */}
             <div aria-hidden className="relative mt-12 hidden h-60 lg:block">
               <span
                 className="absolute top-0 left-0 grid size-52 place-items-center rounded-full font-display text-[9rem] leading-none font-extrabold text-forest-950"
@@ -112,7 +106,6 @@ export function Faq() {
             </div>
           </m.div>
 
-          {/* Вікно чату */}
           <m.div
             {...reveal(0.1)}
             className="rounded-leaf relative overflow-hidden bg-forest-900 shadow-lift"
@@ -133,7 +126,6 @@ export function Faq() {
               ?
             </span>
 
-            {/* Шапка чату */}
             <div className="relative flex items-center gap-3 border-b border-cream-50/10 px-5 py-4 sm:px-7">
               <span className="grid size-11 place-items-center rounded-full bg-lime-400 font-display text-sm font-extrabold text-forest-950">
                 UG
@@ -182,7 +174,6 @@ export function Faq() {
                         id={`faq-a-${index}`}
                         className="relative max-w-[92%] self-start rounded-[1.25rem] rounded-bl-md bg-cream-50 px-4 py-3.5 text-ink-900 sm:max-w-[80%] sm:px-5"
                       >
-                        {/* Текст з'являється після «друкує…» */}
                         <div className="animate-[fade-up_0.45s_ease-out_0.85s_both]">
                           <p className="leading-relaxed">{item.a}</p>
                           {item.list && (

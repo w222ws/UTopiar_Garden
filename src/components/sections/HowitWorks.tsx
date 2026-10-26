@@ -11,7 +11,6 @@ const EASE = [0.22, 1, 0.36, 1] as const;
 const ctaButton =
   'inline-flex h-12 items-center justify-center gap-2 rounded-full px-4 font-display text-sm font-semibold transition-[translate,scale,background-color] duration-200 hover:-translate-y-0.5 active:scale-[0.97]';
 
-/* Один раз при появленні на екрані. Тільки opacity + transform, без таймерів і стану. */
 const reveal = (delay = 0) => ({
   initial: { opacity: 0, y: 24 },
   whileInView: { opacity: 1, y: 0 },
@@ -24,7 +23,6 @@ const { heading, divider, online, chat, visit, footnote } = howItWorks;
 const bigNumber =
   'pointer-events-none absolute top-9 right-5 font-display text-[6.5rem] leading-none font-extrabold select-none sm:top-10 sm:right-8 sm:text-[8.5rem]';
 
-/* Кроки: нумерований список з лінією. Статичний, читається одразу. */
 function Steps({ steps, dark }: { steps: string[]; dark?: boolean }) {
   return (
     <ol className="relative mt-6">
@@ -65,12 +63,9 @@ function Steps({ steps, dark }: { steps: string[]; dark?: boolean }) {
   );
 }
 
-/* iPhone з Dynamic Island: клієнт кинув фото й відео, ми порахували, відповіли.
-   Статичний макет на CSS: нижня частина телефону «йде» під край блоку. */
 function ChatMock() {
   return (
     <div className="relative mx-auto w-full max-w-[22rem]">
-      {/* Підсвітка за телефоном: готовий градієнт, без blur */}
       <span
         aria-hidden
         className="pointer-events-none absolute inset-x-6 top-6 bottom-0 bg-[radial-gradient(closest-side,rgb(185_224_74/0.28),transparent)]"
@@ -78,7 +73,6 @@ function ChatMock() {
 
       <div className="relative h-[24rem] overflow-hidden [mask-image:linear-gradient(#000_82%,transparent)]">
         <div className="relative mx-auto w-[15.5rem]">
-          {/* Бічні кнопки */}
           <span
             aria-hidden
             className="absolute top-[5.2rem] -left-[3px] h-6 w-[3px] rounded-l bg-[#33463b]"
@@ -96,12 +90,9 @@ function ChatMock() {
             className="absolute top-[8rem] -right-[3px] h-16 w-[3px] rounded-r bg-[#33463b]"
           />
 
-          {/* Титановий корпус */}
           <div className="rounded-[2.9rem] bg-[linear-gradient(145deg,#51655a,#1b2b22_40%,#3f544a)] p-[3px] shadow-[0_18px_40px_-12px_rgb(0_0_0/0.6)]">
             <div className="rounded-[2.75rem] bg-black p-[6px]">
-              {/* Екран */}
               <div className="relative h-[30rem] overflow-hidden rounded-[2.3rem] bg-cream-100">
-                {/* Dynamic Island: по центру, 31% ширини екрана, камера праворуч усередині */}
                 <span
                   aria-hidden
                   className="absolute top-[0.45rem] left-1/2 z-20 flex h-[1.45rem] w-[4.7rem] -translate-x-1/2 items-center justify-end rounded-full bg-black pr-2"
@@ -109,7 +100,6 @@ function ChatMock() {
                   <span className="size-2 rounded-full bg-[radial-gradient(circle_at_35%_35%,#3b5a78,#0b1620_65%)] ring-1 ring-white/10" />
                 </span>
 
-                {/* Рядок стану: час зліва від острова, іконки справа, як на iPhone */}
                 <div
                   aria-hidden
                   className="absolute inset-x-0 top-0 z-10 grid h-9 grid-cols-[1fr_4.7rem_1fr] items-center text-[0.75rem] font-semibold text-ink-900"
@@ -140,7 +130,6 @@ function ChatMock() {
                   </span>
                 </div>
 
-                {/* Шапка чату */}
                 <div className="flex items-center gap-2.5 border-b border-forest-900/10 bg-cream-50 px-4 pt-11 pb-2.5">
                   <span className="grid size-8 place-items-center rounded-full bg-forest-900 font-display text-xs font-bold text-lime-400">
                     U
@@ -151,7 +140,6 @@ function ChatMock() {
                 </div>
 
                 <div className="flex flex-col gap-2.5 p-3">
-                  {/* Клієнт: фото і відео */}
                   <div className="self-end rounded-2xl rounded-br-md bg-lime-400 px-3 py-2.5">
                     <div className="grid w-36 grid-cols-3 gap-1.5">
                       <span className="aspect-square rounded-lg bg-[radial-gradient(120%_70%_at_30%_110%,#356648_55%,transparent_56%),linear-gradient(#cdec74,#9cc933)]" />
@@ -159,13 +147,12 @@ function ChatMock() {
                       <span className="relative grid aspect-square place-items-center rounded-lg bg-forest-900">
                         <span className="ml-0.5 size-0 border-y-[6px] border-l-[10px] border-y-transparent border-l-lime-400" />
                         <span className="absolute right-1 bottom-0.5 text-[0.5625rem] font-semibold text-cream-50">
-                          0:12
+                          0:23
                         </span>
                       </span>
                     </div>
                   </div>
 
-                  {/* Ми: 15 хвилин */}
                   <div className="flex max-w-[90%] items-center gap-3 self-start rounded-2xl rounded-bl-md border border-forest-900/10 bg-white px-3 py-2.5 text-[0.8125rem] leading-snug text-ink-900">
                     <svg
                       viewBox="0 0 44 44"
@@ -214,7 +201,6 @@ function ChatMock() {
                   </div>
                 </div>
 
-                {/* Відблиск скла */}
                 <span
                   aria-hidden
                   className="pointer-events-none absolute inset-0 bg-[linear-gradient(115deg,rgb(255_255_255/0.28),transparent_32%)]"
@@ -225,7 +211,6 @@ function ChatMock() {
         </div>
       </div>
 
-      {/* Месенджери навколо телефону */}
       {[
         { Icon: FaTelegram, color: '#229ED9', pos: 'left-0 top-20 -rotate-6' },
         { Icon: FaViber, color: '#7360F2', pos: 'right-0 top-48 rotate-6' },
@@ -251,7 +236,6 @@ function ChatMock() {
   );
 }
 
-/* План ділянки: заміри, оцінка рослин, консультація, кошторис. Статичний SVG. */
 function PlotMock() {
   const trees = [
     { x: 92, y: 118, r: 20 },
@@ -413,7 +397,6 @@ export function HowItWorks() {
               {heading.after}
             </h2>
 
-            {/* 3D-кулі: об'ємні, з бліком і тінню, без анімації */}
             <div
               aria-hidden
               className="pointer-events-none absolute top-1/2 right-0 hidden h-32 w-56 -translate-y-1/2 sm:block lg:right-6"
@@ -427,7 +410,6 @@ export function HowItWorks() {
           </m.div>
 
           <div className="relative mt-10 grid grid-cols-1 gap-12 lg:grid-cols-2 lg:gap-6">
-            {/* Етап 1 */}
             <m.article
               {...reveal()}
               className="rounded-leaf relative flex min-w-0 flex-col overflow-hidden bg-forest-900 p-5 text-cream-50 shadow-lift sm:p-9"
@@ -494,7 +476,6 @@ export function HowItWorks() {
               </div>
             </m.article>
 
-            {/* «або»: на десктопі по центру між картками, на телефоні в проміжку */}
             <span
               aria-hidden
               className="absolute top-1/2 left-1/2 z-10 grid size-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-4 border-cream-100 bg-lime-400 font-display text-sm font-extrabold text-forest-950 shadow-cta max-lg:hidden"
@@ -510,7 +491,6 @@ export function HowItWorks() {
               </span>
             </div>
 
-            {/* Етап 2 */}
             <div className="relative flex min-w-0">
               <m.article
                 {...reveal()}
