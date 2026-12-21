@@ -1,19 +1,16 @@
 import { useState } from 'react';
-import { domAnimation, LazyMotion, m } from 'motion/react';
-import { CheckIcon, PlusIcon } from '@phosphor-icons/react';
+import {
+  PiCheckBold,
+  PiPlusBold,
+} from 'react-icons/pi';
 import { FaTelegram, FaViber, FaWhatsapp } from 'react-icons/fa6';
-import { contacts } from '../../data/site';
-import { faq } from '../../data/faq';
+import { BRAND, contacts, linkProps } from '../../config/site';
+import { useI18n } from '../../i18n';
 import { cn } from '../../lib/cn';
+import { reveal } from '../../lib/reveal';
 
 const wrap = 'mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8';
 
-const reveal = (delay = 0) => ({
-  initial: { opacity: 0, y: 16 },
-  whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true, margin: '-40px' },
-  transition: { duration: 0.7, delay, ease: [0.22, 1, 0.36, 1] as const },
-});
 
 const ctaButton =
   'inline-flex h-12 items-center justify-center gap-2 rounded-full px-5 font-display text-sm font-semibold transition-[translate,scale,background-color] duration-200 hover:-translate-y-0.5 active:scale-[0.97]';
@@ -22,12 +19,15 @@ const ctaButton =
   FAQ як переписка. Питання клієнта — салатові «бульбашки», відповідь майстра
   з'являється під обраним: три точки «друкує…» (CSS) і потім текст.
   Жодних таймерів і анімації розмірів: усе на opacity і transform.
+  Усі відповіді є в HTML (закриті приховані атрибутом hidden) — їх бачить пошуковик,
+  і вони збігаються з FAQPage у schema.org.
 */
 export function Faq() {
+  const { t } = useI18n();
+  const faq = t.faq.items;
   const [open, setOpen] = useState(0);
 
   return (
-    <LazyMotion features={domAnimation} strict>
       <section
         id="faq"
         className="bg-grain bg-cream-100 py-16 sm:py-20 lg:py-28"
@@ -38,24 +38,21 @@ export function Faq() {
             'grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16',
           )}
         >
-          <m.div
+          <div
             {...reveal()}
             className="lg:sticky lg:top-28 lg:self-start lg:pt-4"
           >
-            <p className="eyebrow">FAQ</p>
+            <p className="eyebrow">{t.faq.eyebrow}</p>
             <h2 className="text-h2 mt-3 text-forest-900">
-              Часті <span className="text-forest-600">питання</span>
+              {t.faq.heading.before}{' '}
+              <span className="text-forest-600">{t.faq.heading.accent}</span>
             </h2>
-            <p className="mt-4 max-w-sm text-ink-700">
-              Не знайшли свого питання? Напишіть нам, відповімо у зручному
-              месенджері.
-            </p>
+            <p className="mt-4 max-w-sm text-ink-700">{t.faq.hint}</p>
 
             <div className="mt-6 grid grid-cols-2 gap-3 sm:max-w-sm">
               <a
                 href={contacts.telegram.href}
-                target="_blank"
-                rel="noopener noreferrer"
+                {...linkProps(contacts.telegram)}
                 className={cn(
                   ctaButton,
                   'col-span-2 bg-forest-900 text-cream-50 hover:bg-forest-800',
@@ -76,8 +73,7 @@ export function Faq() {
               </a>
               <a
                 href={contacts.whatsapp.href}
-                target="_blank"
-                rel="noopener noreferrer"
+                {...linkProps(contacts.whatsapp)}
                 className={cn(
                   ctaButton,
                   'border-2 border-forest-900/20 text-forest-900 hover:bg-forest-900/5',
@@ -103,17 +99,17 @@ export function Faq() {
               <span className="absolute bottom-6 left-52 size-5 rounded-full bg-forest-900" />
               <div className="absolute right-0 bottom-0 max-w-[15rem] -rotate-3 rounded-2xl bg-forest-900 p-4 text-cream-50 shadow-lift">
                 <p className="font-display text-xs font-semibold tracking-widest text-lime-400 uppercase">
-                  Безкоштовно
+                  {t.faq.badge}
                 </p>
                 <p className="mt-1.5 font-display text-lg leading-tight font-bold">
-                  Онлайн-оцінка за 15 хвилин
+                  {t.faq.badgeText}
                 </p>
               </div>
             </div>
-          </m.div>
+          </div>
 
           {/* Вікно чату */}
-          <m.div
+          <div
             {...reveal(0.1)}
             className="rounded-leaf relative overflow-hidden bg-forest-900 shadow-lift"
           >
@@ -140,11 +136,11 @@ export function Faq() {
               </span>
               <div>
                 <p className="font-display text-sm font-semibold text-cream-50">
-                  UTopiar Garden
+                  {BRAND}
                 </p>
                 <p className="flex items-center gap-1.5 text-xs text-lime-300">
                   <span className="size-1.5 rounded-full bg-lime-400" />
-                  на зв'язку
+                  {t.faq.chatStatus}
                 </p>
               </div>
             </div>
@@ -167,9 +163,8 @@ export function Faq() {
                       )}
                     >
                       <span>{item.q}</span>
-                      <PlusIcon
+                      <PiPlusBold
                         aria-hidden
-                        weight="bold"
                         className={cn(
                           'size-4 shrink-0 transition-transform duration-300',
                           isOpen && 'rotate-45',
@@ -177,13 +172,13 @@ export function Faq() {
                       />
                     </button>
 
-                    {isOpen && (
-                      <div
+                    <div
                         id={`faq-a-${index}`}
+                        hidden={!isOpen}
                         className="relative max-w-[92%] self-start rounded-[1.25rem] rounded-bl-md bg-cream-50 px-4 py-3.5 text-ink-900 sm:max-w-[80%] sm:px-5"
                       >
                         {/* Текст з'являється після «друкує…» */}
-                        <div className="animate-[fade-up_0.45s_ease-out_0.85s_both]">
+                        <div className="animate-[fade-up_0.45s_ease-out_0.85s_backwards]">
                           <p className="leading-relaxed">{item.a}</p>
                           {item.list && (
                             <ul className="mt-2.5 grid gap-1.5">
@@ -192,9 +187,8 @@ export function Faq() {
                                   key={text}
                                   className="flex items-center gap-2 text-[0.9375rem]"
                                 >
-                                  <CheckIcon
+                                  <PiCheckBold
                                     aria-hidden
-                                    weight="bold"
                                     className="size-4 shrink-0 text-forest-600"
                                   />
                                   {text}
@@ -210,20 +204,18 @@ export function Faq() {
                           {[0, 1, 2].map((dot) => (
                             <i
                               key={dot}
-                              className="size-2 rounded-full bg-forest-600 animate-[typing_0.6s_ease-in-out_both_infinite]"
+                              className="size-2 rounded-full bg-forest-600 animate-[typing_0.6s_ease-in-out_2]"
                               style={{ animationDelay: `${dot * 0.15}s` }}
                             />
                           ))}
                         </span>
                       </div>
-                    )}
                   </li>
                 );
               })}
             </ul>
-          </m.div>
+          </div>
         </div>
       </section>
-    </LazyMotion>
   );
 }

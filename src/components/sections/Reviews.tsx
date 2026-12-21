@@ -1,28 +1,32 @@
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
-import { domAnimation, LazyMotion, m } from 'motion/react';
 import {
-  ArrowUpRightIcon,
-  HandSwipeLeftIcon,
-  QuotesIcon,
-  StarIcon,
-  UserIcon,
-} from '@phosphor-icons/react';
-import {
-  MIN_CARDS,
-  reviewLink,
-  reviews,
-  type Review,
-} from '../../data/reviews';
+  PiArrowUpRightBold,
+  PiHandSwipeLeftBold,
+  PiQuotesFill,
+  PiStarFill,
+  PiUserFill,
+} from 'react-icons/pi';
+import { MIN_CARDS, reviews, type Review } from '../../data/reviews';
+import { REVIEW_LINK } from '../../config/site';
+import { useI18n } from '../../i18n';
 import { cn } from '../../lib/cn';
+import { reveal } from '../../lib/reveal';
 
 const wrap = 'mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8';
 
-const reveal = (delay = 0) => ({
-  initial: { opacity: 0, y: 16 },
-  whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true, margin: '-40px' },
-  transition: { duration: 0.7, delay, ease: [0.22, 1, 0.36, 1] as const },
-});
+/** Емодзі в тексті відгуку → <span class="font-emoji"> (див. index.css) */
+const EMOJI = /(\p{Extended_Pictographic}\uFE0F?)/u;
+const withEmoji = (text: string) =>
+  text.split(EMOJI).map((part, i) =>
+    i % 2 ? (
+      <span key={i} className="font-emoji">
+        {part}
+      </span>
+    ) : (
+      part
+    ),
+  );
+
 
 /* Як лежать картки в стопці: верхня рівно, нижні виглядають віялом */
 const REST = [
@@ -61,10 +65,11 @@ const tones = [
 ];
 
 function Card({ review, index }: { review?: Review; index: number }) {
+  const { lang, t } = useI18n();
   const tone = tones[index % tones.length];
   const meta = review
-    ? [review.service, review.place].filter(Boolean).join(' · ')
-    : 'Послуга · Місто';
+    ? [review.service?.[lang], review.place?.[lang]].filter(Boolean).join(' · ')
+    : t.reviews.placeholder.meta;
 
   return (
     <figure
@@ -75,9 +80,8 @@ function Card({ review, index }: { review?: Review; index: number }) {
           : 'border-2 border-dashed border-forest-950/35 bg-lime-400 text-forest-950/70',
       )}
     >
-      <QuotesIcon
+      <PiQuotesFill
         aria-hidden
-        weight="fill"
         className={cn(
           'pointer-events-none absolute -top-2 -right-2 size-28 rotate-6',
           review ? tone.quote : 'text-forest-950/10',
@@ -101,35 +105,37 @@ function Card({ review, index }: { review?: Review; index: number }) {
               className="size-full object-cover"
             />
           ) : (
-            <UserIcon weight="fill" className="size-7" />
+            <PiUserFill className="size-7" />
           )}
         </span>
         <span className="min-w-0">
           <span className="block truncate font-display text-base font-bold">
-            {review ? review.name : "Ім'я клієнта"}
+            {review ? review.name : t.reviews.placeholder.name}
           </span>
           {review ? (
             <span
               className={cn('mt-1 flex gap-0.5', tone.star)}
-              aria-label="5 з 5"
+              role="img"
+              aria-label={t.reviews.rating}
             >
               {Array.from({ length: 5 }, (_, i) => (
-                <StarIcon
+                <PiStarFill
                   key={i}
                   aria-hidden
-                  weight="fill"
                   className="size-4"
                 />
               ))}
             </span>
           ) : (
-            <span className="block text-sm opacity-70">Оцінка</span>
+            <span className="block text-sm opacity-70">
+              {t.reviews.placeholder.rating}
+            </span>
           )}
         </span>
       </figcaption>
 
       <blockquote className="relative mt-5 line-clamp-6 flex-1 text-[1.0625rem] leading-relaxed select-none sm:text-lg">
-        {review ? review.text : 'Тут буде відгук вашого клієнта'}
+        {review ? withEmoji(review.text) : t.reviews.placeholder.text}
       </blockquote>
 
       <div
@@ -160,6 +166,7 @@ function Card({ review, index }: { review?: Review; index: number }) {
   Поки тягнеш, позицію пишемо прямо в DOM (без React-стану), тож жодних лагів.
 */
 export function Reviews() {
+  const { t } = useI18n();
   const count = Math.max(MIN_CARDS, reviews.length);
   const cards = Array.from({ length: count }, (_, i) => reviews[i]);
 
@@ -254,7 +261,6 @@ export function Reviews() {
   };
 
   return (
-    <LazyMotion features={domAnimation} strict>
       <section
         id="reviews"
         className="relative overflow-hidden bg-lime-400 py-16 text-forest-950 sm:py-20 lg:py-28"
@@ -272,23 +278,23 @@ export function Reviews() {
             'relative grid gap-y-8 lg:grid-cols-2 lg:gap-x-16 lg:gap-y-0',
           )}
         >
-          <m.h2
+          <h2
             {...reveal()}
             className="text-h2 max-w-xl text-forest-950 lg:self-end lg:pb-6"
           >
-            Відгуки
-          </m.h2>
+            {t.reviews.heading}
+          </h2>
 
           {/* Стопка */}
-          <m.div
+          <div
             {...reveal(0.1)}
             className="lg:col-start-2 lg:row-span-2 lg:row-start-1"
           >
             <div
               ref={stack}
               role="group"
-              aria-roledescription="стопка відгуків"
-              aria-label="Відгуки клієнтів. Свайпніть картку вліво або вправо"
+              aria-roledescription={t.reviews.stackRole}
+              aria-label={t.reviews.stackAria}
               tabIndex={0}
               onKeyDown={onKey}
               onPointerDown={onDown}
@@ -317,28 +323,28 @@ export function Reviews() {
                 </div>
               ))}
             </div>
-          </m.div>
+          </div>
 
-          <m.p
+          <p
             {...reveal(0.15)}
             className="flex items-center gap-3 font-display text-sm font-semibold lg:self-start"
           >
             <span className="grid size-11 place-items-center rounded-full bg-forest-950 text-lime-400">
-              <HandSwipeLeftIcon aria-hidden weight="bold" className="size-6" />
+              <PiHandSwipeLeftBold aria-hidden className="size-6" />
             </span>
             <span>
-              Свайпайте картки
+              {t.reviews.swipe}
               <span className="ml-3 tabular-nums opacity-60" aria-live="polite">
                 {String(order[0] + 1).padStart(2, '0')} /{' '}
                 {String(count).padStart(2, '0')}
               </span>
             </span>
-          </m.p>
+          </p>
 
           {/* Запрошення залишити відгук: зорі «запалюються» по черзі */}
-          <m.a
+          <a
             {...reveal(0.15)}
-            href={reviewLink}
+            href={REVIEW_LINK}
             target="_blank"
             rel="noopener noreferrer"
             className="group flex items-center justify-between gap-4 rounded-[1.75rem] bg-forest-950 p-5 text-cream-50 shadow-lift transition-transform duration-300 hover:-translate-y-1 active:scale-[0.98] sm:p-7 lg:col-span-2 lg:mt-12"
@@ -346,27 +352,25 @@ export function Reviews() {
             <span className="min-w-0">
               <span className="flex gap-1" aria-hidden>
                 {Array.from({ length: 5 }, (_, i) => (
-                  <StarIcon
+                  <PiStarFill
                     key={i}
-                    weight="fill"
                     style={{ transitionDelay: `${i * 70}ms` }}
                     className="size-6 text-cream-50/25 transition-colors duration-300 group-hover:text-lime-400 group-active:text-lime-400 sm:size-7"
                   />
                 ))}
               </span>
               <span className="mt-3 block font-display text-xl font-extrabold tracking-tight sm:text-2xl">
-                Залишити відгук
+                {t.reviews.leave}
               </span>
               <span className="mt-1 block text-sm text-cream-100/70">
-                Нам важлива ваша оцінка
+                {t.reviews.leaveHint}
               </span>
             </span>
             <span className="grid size-14 shrink-0 place-items-center rounded-full bg-lime-400 text-forest-950 transition-transform duration-300 group-hover:rotate-45 sm:size-16">
-              <ArrowUpRightIcon aria-hidden weight="bold" className="size-7" />
+              <PiArrowUpRightBold aria-hidden className="size-7" />
             </span>
-          </m.a>
+          </a>
         </div>
       </section>
-    </LazyMotion>
   );
 }

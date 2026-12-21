@@ -1,25 +1,17 @@
-import { domAnimation, LazyMotion, m } from 'motion/react';
-import { InfoIcon } from '@phosphor-icons/react';
+import {
+  PiInfoBold,
+} from 'react-icons/pi';
 import { FaTelegram, FaViber, FaWhatsapp } from 'react-icons/fa6';
-import { howItWorks } from '../../data/howitworks';
-import { contacts } from '../../data/site';
+import { BRAND, contacts, linkProps } from '../../config/site';
+import { useI18n } from '../../i18n';
 import { cn } from '../../lib/cn';
+import { reveal } from '../../lib/reveal';
 
 const wrap = 'mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8';
-const EASE = [0.22, 1, 0.36, 1] as const;
 
 const ctaButton =
   'inline-flex h-12 items-center justify-center gap-2 rounded-full px-4 font-display text-sm font-semibold transition-[translate,scale,background-color] duration-200 hover:-translate-y-0.5 active:scale-[0.97]';
 
-/* Один раз при появленні на екрані. Тільки opacity + transform, без таймерів і стану. */
-const reveal = (delay = 0) => ({
-  initial: { opacity: 0, y: 24 },
-  whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true, margin: '-40px' },
-  transition: { duration: 0.6, delay, ease: EASE },
-});
-
-const { heading, divider, online, chat, visit, footnote } = howItWorks;
 
 const bigNumber =
   'pointer-events-none absolute top-9 right-5 font-display text-[6.5rem] leading-none font-extrabold select-none sm:top-10 sm:right-8 sm:text-[8.5rem]';
@@ -36,7 +28,7 @@ function Steps({ steps, dark }: { steps: string[]; dark?: boolean }) {
         )}
       />
       {steps.map((text, index) => (
-        <m.li
+        <li
           key={text}
           {...reveal(index * 0.08)}
           className="relative flex items-start gap-4 pb-5 last:pb-0"
@@ -59,7 +51,7 @@ function Steps({ steps, dark }: { steps: string[]; dark?: boolean }) {
           >
             {text}
           </p>
-        </m.li>
+        </li>
       ))}
     </ol>
   );
@@ -68,6 +60,7 @@ function Steps({ steps, dark }: { steps: string[]; dark?: boolean }) {
 /* iPhone з Dynamic Island: клієнт кинув фото й відео, ми порахували, відповіли.
    Статичний макет на CSS: нижня частина телефону «йде» під край блоку. */
 function ChatMock() {
+  const { chat } = useI18n().t.howItWorks;
   return (
     <div className="relative mx-auto w-full max-w-[22rem]">
       {/* Підсвітка за телефоном: готовий градієнт, без blur */}
@@ -146,7 +139,7 @@ function ChatMock() {
                     U
                   </span>
                   <p className="font-display text-xs font-bold text-forest-900">
-                    {chat.name}
+                    {BRAND}
                   </p>
                 </div>
 
@@ -252,7 +245,7 @@ function ChatMock() {
 }
 
 /* План ділянки: заміри, оцінка рослин, консультація, кошторис. Статичний SVG. */
-function PlotMock() {
+function PlotMock({ label }: { label: string }) {
   const trees = [
     { x: 92, y: 118, r: 20 },
     { x: 150, y: 168, r: 13 },
@@ -262,7 +255,7 @@ function PlotMock() {
     <svg
       viewBox="0 0 360 250"
       role="img"
-      aria-label="План ділянки із замірами, оцінкою рослин і кошторисом"
+      aria-label={label}
       className="mx-auto block h-auto w-full max-w-[26rem]"
     >
       <path
@@ -402,11 +395,12 @@ function PlotMock() {
 }
 
 export function HowItWorks() {
+  const { t } = useI18n();
+  const { heading, divider, online, visit, footnote } = t.howItWorks;
   return (
-    <LazyMotion features={domAnimation} strict>
       <section id="steps" className="bg-grain py-16 sm:py-20 lg:py-28">
         <div className={wrap}>
-          <m.div {...reveal()} className="relative">
+          <div {...reveal()} className="relative">
             <h2 className="text-h2 max-w-2xl">
               {heading.before}{' '}
               <span className="text-forest-600">{heading.accent}</span>{' '}
@@ -424,11 +418,11 @@ export function HowItWorks() {
               <span className="absolute right-[3.9rem] bottom-[2.9rem] h-3 w-5 -rotate-[24deg] rounded-full bg-white/45" />
               <span className="absolute top-0 right-9 size-8 rounded-full bg-[radial-gradient(circle_at_32%_26%,#fff,#e7e2cf_55%,#b9b296)] shadow-[inset_-4px_-5px_8px_rgb(60_50_20/0.25),0_12px_16px_-8px_rgb(31_61_43/0.4)]" />
             </div>
-          </m.div>
+          </div>
 
           <div className="relative mt-10 grid grid-cols-1 gap-12 lg:grid-cols-2 lg:gap-6">
             {/* Етап 1 */}
-            <m.article
+            <article
               {...reveal()}
               className="rounded-leaf relative flex min-w-0 flex-col overflow-hidden bg-forest-900 p-5 text-cream-50 shadow-lift sm:p-9"
             >
@@ -459,8 +453,7 @@ export function HowItWorks() {
               <div className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:mt-auto lg:pt-7">
                 <a
                   href={contacts.telegram.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  {...linkProps(contacts.telegram)}
                   className={cn(
                     ctaButton,
                     'col-span-2 bg-lime-400 text-forest-950 shadow-cta hover:bg-lime-300 sm:col-span-1',
@@ -481,8 +474,7 @@ export function HowItWorks() {
                 </a>
                 <a
                   href={contacts.whatsapp.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  {...linkProps(contacts.whatsapp)}
                   className={cn(
                     ctaButton,
                     'border-2 border-cream-50/30 text-cream-50 hover:bg-cream-50/10',
@@ -492,7 +484,7 @@ export function HowItWorks() {
                   WhatsApp
                 </a>
               </div>
-            </m.article>
+            </article>
 
             {/* «або»: на десктопі по центру між картками, на телефоні в проміжку */}
             <span
@@ -512,7 +504,7 @@ export function HowItWorks() {
 
             {/* Етап 2 */}
             <div className="relative flex min-w-0">
-              <m.article
+              <article
                 {...reveal()}
                 className="rounded-leaf-alt relative flex min-w-0 flex-1 flex-col overflow-hidden border border-forest-900/10 bg-cream-50 p-5 shadow-soft sm:p-9"
               >
@@ -530,7 +522,7 @@ export function HowItWorks() {
                 </h3>
 
                 <div className="mt-6 rounded-3xl border border-dashed border-forest-900/20 bg-[linear-gradient(rgb(31_61_43/0.07)_1px,transparent_1px),linear-gradient(90deg,rgb(31_61_43/0.07)_1px,transparent_1px)] bg-[size:22px_22px] p-3">
-                  <PlotMock />
+                  <PlotMock label={visit.planAria} />
                 </div>
 
                 <Steps steps={visit.steps} />
@@ -540,11 +532,11 @@ export function HowItWorks() {
                     {visit.note}
                   </p>
                 </div>
-              </m.article>
+              </article>
             </div>
           </div>
 
-          <m.p
+          <p
             {...reveal()}
             className="mt-6 flex items-start gap-3 rounded-2xl bg-forest-950/80 p-4 text-sm text-cream-50 sm:items-center sm:text-base"
           >
@@ -552,12 +544,11 @@ export function HowItWorks() {
               aria-hidden
               className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-full bg-cream-50/90 text-forest-950 sm:mt-0"
             >
-              <InfoIcon weight="bold" className="size-4" />
+              <PiInfoBold className="size-4" />
             </span>
             {footnote}
-          </m.p>
+          </p>
         </div>
       </section>
-    </LazyMotion>
   );
 }

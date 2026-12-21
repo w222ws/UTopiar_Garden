@@ -1,16 +1,9 @@
 import { useEffect, useState, type CSSProperties } from 'react';
-import { ArrowDownIcon, MapPinIcon } from '@phosphor-icons/react';
-import {
-  LazyMotion,
-  MotionConfig,
-  domAnimation,
-  m,
-  type Variants,
-} from 'motion/react';
-import heroImage from '../../assets/hero.avif';
+import { PiArrowDownBold, PiMapPinFill } from 'react-icons/pi';
+import hero640 from '../../assets/hero/640.avif';
+import hero960 from '../../assets/hero/960.avif';
+import { useI18n } from '../../i18n';
 import { cn } from '../../lib/cn';
-
-const EASE = [0.22, 1, 0.36, 1] as const;
 
 /*
   Кадр фото на телефоне.
@@ -22,28 +15,15 @@ const EASE = [0.22, 1, 0.36, 1] as const;
 const TREE_TOP = 25;
 const MOBILE_FOCUS_Y = Math.min(100, (TREE_TOP / 40) * 100);
 
-/* Анимации текста: только opacity и transform, поэтому на телефоне плавно */
-const container: Variants = {
-  hidden: {},
-  show: { transition: { staggerChildren: 0.09, delayChildren: 0.05 } },
-};
-
-const rise: Variants = {
-  hidden: { opacity: 0, y: 16 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: EASE } },
-};
-
-/* Строка заголовка выезжает из-под «маски» */
-const lineUp: Variants = {
-  hidden: { y: '108%' },
-  show: { y: '0%', transition: { duration: 0.85, ease: EASE } },
-};
-
-const headingLine = 'block overflow-hidden pb-[0.1em]';
+/*
+  Анімація тексту — чистий CSS (index.css, «Hero»): стартує, коли екран
+  завантаження знімає з <html> клас is-loading. Затримки задаються в --d.
+*/
+const delay = (seconds: number) => ({ '--d': `${seconds}s` }) as CSSProperties;
 
 /* ==========================================================================
    Экран загрузки (см. index.html) шлёт событие "app:ready", когда поднимается.
-   До этого момента анимации Hero ждут, чтобы их было видно.
+   Нужно только для фото: на десктопе оно становится цветным после этого.
    ========================================================================== */
 
 const isLoading = () =>
@@ -51,7 +31,8 @@ const isLoading = () =>
   document.documentElement.classList.contains('is-loading');
 
 function useAppReady() {
-  const [ready, setReady] = useState(() => !isLoading());
+  /* На сервері й під час гідрації завжди false, щоб розмітка збігалася */
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     if (ready) return;
@@ -79,18 +60,21 @@ function useFirstScroll(ready: boolean) {
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
-    if (window.scrollY > 4) {
-      setScrolled(true);
-      return;
-    }
     const opts = { passive: true } as const;
     const events = ['scroll', 'wheel', 'touchmove', 'keydown'] as const;
     const done = () => {
       setScrolled(true);
       events.forEach((e) => window.removeEventListener(e, done));
     };
+    /* Сторінку відкрили вже прокрученою (оновлення посередині) — одразу яскраво */
+    const frame = requestAnimationFrame(() => {
+      if (window.scrollY > 4) done();
+    });
     events.forEach((e) => window.addEventListener(e, done, opts));
-    return () => events.forEach((e) => window.removeEventListener(e, done));
+    return () => {
+      cancelAnimationFrame(frame);
+      events.forEach((e) => window.removeEventListener(e, done));
+    };
   }, []);
 
   /* Только десктоп: через 0,5 с после появления страницы фото само становится цветным */
@@ -103,18 +87,24 @@ function useFirstScroll(ready: boolean) {
   return scrolled;
 }
 
-function HeroPhoto({ bright }: { bright: boolean }) {
+function HeroPhoto({ bright, alt }: { bright: boolean; alt: string }) {
   return (
     <div className="rounded-leaf relative aspect-[4/3] overflow-hidden bg-forest-100 shadow-[0_1px_2px_rgb(23_32_27/0.18),0_12px_24px_-8px_rgb(31_61_43/0.35),0_40px_70px_-24px_rgb(31_61_43/0.55)] lg:aspect-[4/5]">
+      {/* 640px для телефонів, 960px для решти. Оригінал (1920px) у бандл не йде */}
       <img
-        src={heroImage}
-        alt="Доглянутий газон і територія після роботи"
-        width={1200}
-        height={1500}
+        src={hero960}
+        srcSet={`${hero640} 640w, ${hero960} 960w`}
+        sizes="(min-width: 1024px) 510px, calc(100vw - 2rem)"
+        alt={alt}
+        width={960}
+        height={1280}
         fetchPriority="high"
         decoding="async"
         className={cn(
-          'size-full object-cover object-[50%_var(--focus-y)] transition-[filter] duration-[1600ms] ease-out motion-reduce:transition-none lg:object-center',
+          'size-full object-cover object-[50%_var(--focus-y)] transition-[filter] duration-[1600ms] will-change-[filter] ease-out motion-reduce:transition-none lg:object-center',
+          /* will-change: шар фото готується ще під прелоадером, а не на першому скролі
+             (інакше ~5 МБ текстури вантажаться у відеокарту посеред прокрутки = ривок).
+             «Нульовий» фільтр, а не none: інакше в кінці переходу шар зникає і фото перемальовується. */
           bright
             ? '[filter:grayscale(0)_brightness(1)]'
             : '[filter:grayscale(0.85)_brightness(0.8)]',
@@ -126,108 +116,83 @@ function HeroPhoto({ bright }: { bright: boolean }) {
 }
 
 export function Hero() {
+  const { t } = useI18n();
   const ready = useAppReady();
   const bright = useFirstScroll(ready);
 
   return (
-    <LazyMotion features={domAnimation}>
-      <MotionConfig reducedMotion="user">
-        <section className="relative overflow-hidden">
-          <m.div
-            initial="hidden"
-            animate={ready ? 'show' : 'hidden'}
-            variants={container}
-            className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 pt-6 pb-16 sm:px-6 lg:grid lg:grid-cols-[1.15fr_1fr] lg:items-center lg:gap-16 lg:px-8 lg:pt-10 lg:pb-24"
-          >
-            {/* На мобильном обёртка «растворяется», и блоки встают в порядок через order */}
-            <div className="contents lg:block">
-              <div className="order-1 text-center lg:text-left">
-                <m.p
-                  variants={rise}
-                  className="inline-flex items-center gap-2.5 rounded-full bg-forest-900 py-1.5 pr-4 pl-1.5 text-sm font-medium text-cream-50 shadow-soft"
-                >
+    <section id="top" className="relative overflow-hidden">
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 pt-6 pb-16 sm:px-6 lg:grid lg:grid-cols-[1.15fr_1fr] lg:items-center lg:gap-16 lg:px-8 lg:pt-10 lg:pb-24">
+        {/* На мобильном обёртка «растворяется», и блоки встают в порядок через order */}
+        <div className="contents lg:block">
+          <div className="order-1 text-center lg:text-left">
+            {/* H1 з головним ключем; великий слоган нижче — оформлення */}
+            <h1
+              style={delay(0.05)}
+              className="hero-rise inline-flex items-center gap-2.5 rounded-full bg-forest-900 py-1.5 pr-4 pl-1.5 text-left font-sans text-sm leading-snug font-medium tracking-normal text-cream-50 shadow-soft"
+            >
+              <span
+                aria-hidden
+                className="grid size-7 place-items-center rounded-full bg-lime-400 text-forest-950"
+              >
+                <PiMapPinFill className="size-4" />
+              </span>
+              {t.hero.h1}
+            </h1>
+
+            <p className="mt-5 font-display text-balance text-forest-900 text-[clamp(1.9rem,10vw,4.5rem)] leading-[1.04] font-extrabold tracking-[-0.035em] lg:mt-6 lg:text-[3.1rem] xl:text-[3.6rem]">
+              {t.hero.lines.map((line, index) => (
+                <span key={line} className="hero-line">
                   <span
-                    aria-hidden
-                    className="grid size-7 place-items-center rounded-full bg-lime-400 text-forest-950"
+                    style={delay(0.15 + index * 0.09)}
+                    className={cn(index === t.hero.accentLine && 'text-forest-600')}
                   >
-                    <MapPinIcon weight="fill" className="size-4" />
+                    {line}
                   </span>
-                  Працюємо по Дніпру та області
-                </m.p>
+                </span>
+              ))}
+            </p>
+          </div>
 
-                <m.h1
-                  variants={container}
-                  className="mt-5 text-[clamp(1.9rem,10vw,4.5rem)] leading-[1.04] font-extrabold tracking-[-0.035em] lg:mt-6 lg:text-[3.1rem] xl:text-[3.6rem]"
-                >
-                  <span className={headingLine}>
-                    <m.span variants={lineUp} className="block">
-                      Розкриваємо
-                    </m.span>
-                  </span>
-                  <span className={headingLine}>
-                    <m.span variants={lineUp} className="block text-forest-600">
-                      яскравість
-                    </m.span>
-                  </span>
-                  <span className={headingLine}>
-                    <m.span variants={lineUp} className="block">
-                      і красу
-                    </m.span>
-                  </span>
-                  <span className={headingLine}>
-                    <m.span variants={lineUp} className="block">
-                      вашого саду
-                    </m.span>
-                  </span>
-                </m.h1>
-              </div>
+          <div className="order-3 text-center lg:mt-7 lg:text-left">
+            <p
+              style={delay(0.35)}
+              className="hero-rise text-lead mx-auto max-w-md lg:mx-0"
+            >
+              {t.hero.lead}
+            </p>
 
-              <div className="order-3 text-center lg:mt-7 lg:text-left">
-                <m.p
-                  variants={rise}
-                  className="text-lead mx-auto max-w-md lg:mx-0"
-                >
-                  Регулярне абонентське обслуговування садів та газонів,
-                  формувальна й топіарна стрижка декоративних, сезонна обрізка
-                  дерев та розчищення занедбаних територій. Надішліть фото у
-                  месенджер — оцінимо обсяг робіт і прорахуємо орієнтовну
-                  вартість за 15 хвилин.
-                </m.p>
-
-                <m.div
-                  variants={rise}
-                  className="mt-7 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-center sm:gap-7 lg:justify-start"
-                >
-                  <a
-                    href="#services"
-                    className="inline-flex h-14 items-center justify-center gap-2.5 rounded-full bg-lime-400 px-8 font-display text-base font-semibold text-forest-950 shadow-cta transition-[translate,scale,background-color] duration-200 hover:-translate-y-0.5 hover:bg-lime-300 active:scale-[0.97]"
-                  >
-                    Послуги та вартість
-                  </a>
-                  <a
-                    href="#works"
-                    className="group inline-flex items-center justify-center gap-2 py-2 font-display text-sm font-semibold text-forest-900"
-                  >
-                    <span className="border-b-2 border-forest-900/20 pb-0.5 transition-colors group-hover:border-forest-900">
-                      Галерея наших робіт
-                    </span>
-                    <ArrowDownIcon
-                      aria-hidden
-                      weight="bold"
-                      className="size-4 transition-transform duration-200 group-hover:translate-y-0.5"
-                    />
-                  </a>
-                </m.div>
-              </div>
+            <div
+              style={delay(0.45)}
+              className="hero-rise mt-7 flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-center sm:gap-x-7 sm:gap-y-3 lg:justify-start"
+            >
+              <a
+                href="#steps"
+                className="inline-flex min-h-14 items-center justify-center gap-2.5 rounded-full bg-lime-400 px-8 py-3 text-center font-display text-base font-semibold text-forest-950 sm:whitespace-nowrap shadow-cta transition-[translate,scale,background-color] duration-200 hover:-translate-y-0.5 hover:bg-lime-300 active:scale-[0.97]"
+              >
+                {t.hero.ctaPrimary}
+              </a>
+              <a
+                href="#services"
+                className="group inline-flex items-center justify-center gap-2 py-2 font-display text-sm font-semibold whitespace-nowrap text-forest-900"
+              >
+                <span className="border-b-2 border-forest-900/20 pb-0.5 transition-colors group-hover:border-forest-900">
+                  {t.hero.ctaSecondary}
+                </span>
+                <PiArrowDownBold
+                  aria-hidden
+                  className="size-4 transition-transform duration-200 group-hover:translate-y-0.5"
+                />
+              </a>
             </div>
+          </div>
+        </div>
 
-            {/* Фото: ч/б → яркое с первым скроломм */}
-            <div className="relative order-2">
-              <HeroPhoto bright={bright} />
-            </div>
-          </m.div>
-        </section>
-      </MotionConfig>
-    </LazyMotion>
+        {/* Фото: ч/б → яркое с первым скроллом */}
+        <div className="relative order-2">
+          <HeroPhoto bright={bright} alt={t.hero.imageAlt} />
+        </div>
+      </div>
+    </section>
   );
 }

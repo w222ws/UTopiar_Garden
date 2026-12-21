@@ -1,22 +1,17 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
-import { domAnimation, LazyMotion, m } from 'motion/react';
 import {
-  ArrowLeftIcon,
-  ArrowRightIcon,
-  ArrowUpIcon,
-  XIcon,
-} from '@phosphor-icons/react';
+  PiArrowLeftBold,
+  PiArrowRightBold,
+  PiArrowUpBold,
+  PiXBold,
+} from 'react-icons/pi';
 import { compare, gallery } from '../../data/works';
+import { useI18n } from '../../i18n';
 import { cn } from '../../lib/cn';
+import { reveal } from '../../lib/reveal';
 
 const wrap = 'mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8';
 
-const reveal = (delay = 0) => ({
-  initial: { opacity: 0, y: 16 },
-  whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true, margin: '-40px' },
-  transition: { duration: 0.7, delay, ease: [0.22, 1, 0.36, 1] as const },
-});
 
 /* ==========================================================================
    До / після. Один нативний range-input поверх фото: браузер сам ловить
@@ -24,6 +19,7 @@ const reveal = (delay = 0) => ({
    прямо в DOM, без React-стану, тому на телефоні не лагає.
    ========================================================================== */
 function Compare({ before, after }: { before: string; after: string }) {
+  const { t } = useI18n();
   const box = useRef<HTMLDivElement>(null);
 
   const onInput = (e: ChangeEvent<HTMLInputElement>) => {
@@ -40,24 +36,26 @@ function Compare({ before, after }: { before: string; after: string }) {
     >
       <img
         src={after}
-        alt="Після роботи"
+        alt={t.works.afterAlt}
         draggable={false}
+        loading="lazy"
         decoding="async"
         className="absolute inset-0 size-full object-cover"
       />
       <img
         src={before}
-        alt="До роботи"
+        alt={t.works.beforeAlt}
         draggable={false}
+        loading="lazy"
         decoding="async"
         className="absolute inset-0 size-full object-cover [clip-path:inset(0_calc(100%-var(--pos))_0_0)]"
       />
 
       <span className="pointer-events-none absolute top-3 left-3 rounded-full bg-forest-950/75 px-3.5 py-1.5 font-display text-xs font-semibold text-cream-50 sm:top-5 sm:left-5 sm:text-sm">
-        До
+        {t.works.before}
       </span>
       <span className="pointer-events-none absolute top-3 right-3 rounded-full bg-lime-400 px-3.5 py-1.5 font-display text-xs font-semibold text-forest-950 sm:top-5 sm:right-5 sm:text-sm">
-        Після
+        {t.works.after}
       </span>
 
       {/* Лінія і ручка */}
@@ -66,14 +64,12 @@ function Compare({ before, after }: { before: string; after: string }) {
         className="pointer-events-none absolute inset-y-0 left-[var(--pos)] w-0.5 -translate-x-1/2 bg-cream-50 shadow-[0_0_0_1px_rgb(17_38_26/0.3)]"
       >
         <span className="absolute top-1/2 left-1/2 flex size-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center gap-0.5 rounded-full bg-lime-400 text-forest-950 shadow-cta sm:size-14">
-          <ArrowLeftIcon
+          <PiArrowLeftBold
             aria-hidden
-            weight="bold"
             className="size-3.5 sm:size-4"
           />
-          <ArrowRightIcon
+          <PiArrowRightBold
             aria-hidden
-            weight="bold"
             className="size-3.5 sm:size-4"
           />
         </span>
@@ -81,7 +77,7 @@ function Compare({ before, after }: { before: string; after: string }) {
 
       {/* Підказка зникає після першого руху */}
       <span className="pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-forest-950/75 px-4 py-2 font-display text-xs font-semibold whitespace-nowrap text-cream-50 transition-opacity duration-500 group-data-[touched]/cmp:opacity-0 sm:text-sm">
-        Потягніть повзунок
+        {t.works.compareHint}
       </span>
 
       <input
@@ -90,7 +86,7 @@ function Compare({ before, after }: { before: string; after: string }) {
         max={100}
         defaultValue={50}
         onChange={onInput}
-        aria-label="Порівняння до і після"
+        aria-label={t.works.compareAria}
         className="absolute inset-0 size-full cursor-ew-resize opacity-0 [touch-action:pan-y]"
       />
     </div>
@@ -102,6 +98,7 @@ function Compare({ before, after }: { before: string; after: string }) {
    всередині стрічка зі scroll-snap: на телефоні гортається пальцем, без JS.
    ========================================================================== */
 function Lightbox({ start, onClose }: { start: number; onClose: () => void }) {
+  const { t } = useI18n();
   const dialog = useRef<HTMLDialogElement>(null);
   const strip = useRef<HTMLDivElement>(null);
   const counter = useRef<HTMLSpanElement>(null);
@@ -135,7 +132,7 @@ function Lightbox({ start, onClose }: { start: number; onClose: () => void }) {
       ref={dialog}
       onClose={onClose}
       onClick={(e) => e.target === dialog.current && onClose()}
-      aria-label="Фото робіт"
+      aria-label={t.works.dialogAria}
       className="fixed inset-0 m-0 h-dvh w-screen max-h-none max-w-none bg-forest-950 p-0 text-cream-50 backdrop:bg-transparent"
     >
       <div
@@ -143,15 +140,16 @@ function Lightbox({ start, onClose }: { start: number; onClose: () => void }) {
         onScroll={onScroll}
         className="flex size-full snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
-        {gallery.map((src, i) => (
+        {gallery.map(({ full }, i) => (
           <div
-            key={src}
+            key={full}
             onClick={(e) => e.target === e.currentTarget && onClose()}
             className="grid size-full shrink-0 snap-center place-items-center px-3 py-16 sm:px-16"
           >
             <img
-              src={src}
-              alt={`Робота ${i + 1}`}
+              src={full}
+              alt={`${t.works.photoAlt} ${i + 1}`}
+              loading={Math.abs(i - start) > 1 ? 'lazy' : undefined}
               decoding="async"
               className="max-h-full max-w-full rounded-2xl object-contain sm:max-h-[calc(100dvh-8rem)] sm:max-w-[calc(100vw-9rem)]"
             />
@@ -168,28 +166,28 @@ function Lightbox({ start, onClose }: { start: number; onClose: () => void }) {
       <button
         type="button"
         onClick={onClose}
-        aria-label="Закрити"
+        aria-label={t.works.close}
         className="absolute top-3 right-3 grid size-12 place-items-center rounded-full bg-lime-400 text-forest-950 shadow-cta transition-transform active:scale-90"
       >
-        <XIcon aria-hidden weight="bold" className="size-5" />
+        <PiXBold aria-hidden className="size-5" />
       </button>
 
       {/* Стрілки лише там, де є мишка */}
       <button
         type="button"
         onClick={() => go(-1)}
-        aria-label="Попереднє фото"
+        aria-label={t.works.prev}
         className="absolute top-1/2 left-4 hidden size-12 -translate-y-1/2 place-items-center rounded-full bg-cream-50/15 transition-colors hover:bg-lime-400 hover:text-forest-950 pointer-fine:grid"
       >
-        <ArrowLeftIcon aria-hidden weight="bold" className="size-5" />
+        <PiArrowLeftBold aria-hidden className="size-5" />
       </button>
       <button
         type="button"
         onClick={() => go(1)}
-        aria-label="Наступне фото"
+        aria-label={t.works.next}
         className="absolute top-1/2 right-4 hidden size-12 -translate-y-1/2 place-items-center rounded-full bg-cream-50/15 transition-colors hover:bg-lime-400 hover:text-forest-950 pointer-fine:grid"
       >
-        <ArrowRightIcon aria-hidden weight="bold" className="size-5" />
+        <PiArrowRightBold aria-hidden className="size-5" />
       </button>
     </dialog>
   );
@@ -200,19 +198,22 @@ function Lightbox({ start, onClose }: { start: number; onClose: () => void }) {
    2 колонки на телефоні, 5 на десктопі: для 10 фото рядки виходять рівними.
    ========================================================================== */
 function Gallery({ onOpen }: { onOpen: (i: number) => void }) {
+  const { t } = useI18n();
   return (
     <ul className="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-5">
-      {gallery.map((src, i) => (
-        <li key={src}>
+      {gallery.map(({ thumb }, i) => (
+        <li key={thumb}>
           <button
             type="button"
             onClick={() => onOpen(i)}
-            aria-label={`Відкрити фото ${i + 1}`}
+            aria-label={`${t.works.open} ${i + 1}`}
             className="group relative block aspect-square w-full overflow-hidden rounded-2xl bg-forest-800 sm:rounded-3xl"
           >
             <img
-              src={src}
-              alt=""
+              src={thumb}
+              alt={`${t.works.photoAlt} ${i + 1}`}
+              width={480}
+              height={480}
               loading="lazy"
               decoding="async"
               draggable={false}
@@ -230,12 +231,12 @@ function Gallery({ onOpen }: { onOpen: (i: number) => void }) {
 }
 
 export function Works() {
+  const { t } = useI18n();
   const [open, setOpen] = useState<number | null>(null);
 
   if (!compare && gallery.length === 0) return null;
 
   return (
-    <LazyMotion features={domAnimation} strict>
       <section
         id="works"
         className="relative overflow-hidden bg-forest-900 py-16 text-cream-50 sm:py-20 lg:py-28"
@@ -250,31 +251,32 @@ export function Works() {
         />
 
         <div className={cn(wrap, 'relative')}>
-          <m.div {...reveal()}>
+          <div {...reveal()}>
             <h2 className="text-h2 text-cream-50">
-              Галерея наших <span className="text-lime-400">робіт</span>
+              {t.works.heading.before}{' '}
+              <span className="text-lime-400">{t.works.heading.accent}</span>
             </h2>
             <p className="mt-3 max-w-xl text-base text-cream-100/70 sm:text-lg">
-              Приклади догляду та перевтілення ділянок наших клієнтів
+              {t.works.subtitle}
             </p>
-          </m.div>
+          </div>
 
           {compare && (
-            <m.div {...reveal(0.1)} className="mt-8 lg:mt-12">
+            <div {...reveal(0.1)} className="mt-8 lg:mt-12">
               <Compare before={compare.before} after={compare.after} />
-            </m.div>
+            </div>
           )}
 
           {gallery.length > 0 && (
-            <m.div
+            <div
               {...reveal(0.1)}
               className={compare ? 'mt-3 sm:mt-4' : 'mt-8 lg:mt-12'}
             >
               <Gallery onOpen={setOpen} />
-            </m.div>
+            </div>
           )}
 
-          <m.div
+          <div
             {...reveal(0.1)}
             className="mt-10 flex justify-center lg:mt-14"
           >
@@ -282,20 +284,18 @@ export function Works() {
               href="#steps"
               className="group inline-flex min-h-14 items-center justify-center gap-3 rounded-full bg-lime-400 px-7 py-3 text-center font-display text-base font-semibold text-forest-950 shadow-cta transition-[translate,scale,background-color] duration-200 hover:-translate-y-0.5 hover:bg-lime-300 active:scale-[0.97]"
             >
-              Розрахувати вартість мого замовлення
-              <ArrowUpIcon
+              {t.works.cta}
+              <PiArrowUpBold
                 aria-hidden
-                weight="bold"
                 className="size-4 shrink-0 transition-transform duration-200 group-hover:-translate-y-0.5"
               />
             </a>
-          </m.div>
+          </div>
         </div>
 
         {open !== null && (
           <Lightbox start={open} onClose={() => setOpen(null)} />
         )}
       </section>
-    </LazyMotion>
   );
 }

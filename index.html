@@ -2,6 +2,8 @@
 <html lang="uk" class="is-loading">
   <head>
     <meta charset="UTF-8" />
+    <!-- JS працює: можна ховати блоки до анімації появи (index.css, «Поява») -->
+    <script>document.documentElement.classList.add('js')</script>
     <meta
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover"
@@ -9,66 +11,18 @@
     <meta name="theme-color" content="#1f3d2b" />
     <meta name="color-scheme" content="light" />
     <meta name="author" content="UTopiar Garden" />
-    <meta name="geo.region" content="UA-12" />
-    <meta name="geo.placename" content="Дніпро" />
 
-    <title>
-      UTopiar Garden | Догляд за садом і обрізка дерев у Дніпрі та області
-    </title>
-    <meta
-      name="description"
-      content="Стрижка газону, обрізка дерев і кущів, прибирання території та щомісячний догляд за садом у Дніпрі та області. Оцінка за фото за 15 хвилин. Ціни від 200 грн."
-    />
-    <link rel="canonical" href="https://utopiar-garden.dp.ua/" />
-    <link rel="alternate" hreflang="uk" href="https://utopiar-garden.dp.ua/" />
-    <link
-      rel="alternate"
-      hreflang="x-default"
-      href="https://utopiar-garden.dp.ua/"
-    />
-    <meta
-      name="robots"
-      content="index, follow, max-image-preview:large, max-snippet:-1"
-    />
-    <!-- Google Search Console: розкоментуйте і вставте свій код -->
-    <!-- <meta name="google-site-verification" content="ВАШ_КОД" /> -->
-
-    <meta property="og:type" content="website" />
-    <meta property="og:locale" content="uk_UA" />
-    <meta property="og:site_name" content="UTopiar Garden" />
-    <meta
-      property="og:title"
-      content="UTopiar Garden — догляд за садом і територією у Дніпрі"
-    />
-    <meta
-      property="og:description"
-      content="Стрижка газону, обрізка дерев і кущів, прибирання території та щомісячний догляд за садом у Дніпрі та області. Оцінка за фото за 15 хвилин. Ціни від 200 грн."
-    />
-    <meta property="og:url" content="https://utopiar-garden.dp.ua/" />
-    <meta property="og:image" content="https://utopiar-garden.dp.ua/og.jpg" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:type" content="image/jpeg" />
-    <meta
-      property="og:image:alt"
-      content="UTopiar Garden: догляд за садом і територією у Дніпрі"
-    />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta
-      name="twitter:title"
-      content="UTopiar Garden — догляд за садом і територією у Дніпрі"
-    />
-    <meta
-      name="twitter:description"
-      content="Стрижка газону, обрізка дерев і кущів, прибирання території та щомісячний догляд за садом у Дніпрі та області. Оцінка за фото за 15 хвилин. Ціни від 200 грн."
-    />
-    <meta name="twitter:image" content="https://utopiar-garden.dp.ua/og.jpg" />
+    <!-- title, description, canonical, hreflang, Open Graph, JSON-LD:
+         генерує src/seo/head.ts під час збирання (scripts/prerender.mjs) -->
+    <!--app-head-->
+    <!--app-fonts-->
 
     <!-- У public/: favicon.svg, favicon-48.png, apple-touch-icon.png (180×180), logo.png (512×512), og.jpg (1200×630) -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
 
+    <!--preloader-->
     <!-- Екран завантаження: стилі вбудовані, щоб він з'являвся до CSS і JS сайту -->
     <style>
       html.is-loading {
@@ -147,358 +101,10 @@
         }
       </style></noscript
     >
-
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@graph": [
-          {
-            "@type": "WebSite",
-            "@id": "https://utopiar-garden.dp.ua/#website",
-            "url": "https://utopiar-garden.dp.ua/",
-            "name": "UTopiar Garden",
-            "inLanguage": "uk",
-            "publisher": {
-              "@id": "https://utopiar-garden.dp.ua/#business"
-            }
-          },
-          {
-            "@type": "HomeAndConstructionBusiness",
-            "@id": "https://utopiar-garden.dp.ua/#business",
-            "name": "UTopiar Garden",
-            "url": "https://utopiar-garden.dp.ua/",
-            "description": "Стрижка газону, обрізка дерев і кущів, прибирання території та щомісячний догляд за садом у Дніпрі та області. Оцінка за фото за 15 хвилин. Ціни від 200 грн.",
-            "image": "https://utopiar-garden.dp.ua/og.jpg",
-            "logo": "https://utopiar-garden.dp.ua/logo.png",
-            "telephone": "+380637309392",
-            "priceRange": "₴₴",
-            "address": {
-              "@type": "PostalAddress",
-              "addressLocality": "Дніпро",
-              "addressRegion": "Дніпропетровська область",
-              "addressCountry": "UA"
-            },
-            "areaServed": [
-              {
-                "@type": "AdministrativeArea",
-                "name": "Дніпро"
-              },
-              {
-                "@type": "AdministrativeArea",
-                "name": "Дніпропетровська область"
-              }
-            ],
-            "openingHoursSpecification": {
-              "@type": "OpeningHoursSpecification",
-              "dayOfWeek": [
-                "Monday",
-                "Tuesday",
-                "Wednesday",
-                "Thursday",
-                "Friday",
-                "Saturday",
-                "Sunday"
-              ],
-              "opens": "08:00",
-              "closes": "21:00"
-            },
-            "contactPoint": {
-              "@type": "ContactPoint",
-              "telephone": "+380637309392",
-              "contactType": "customer service",
-              "areaServed": "UA",
-              "availableLanguage": "uk"
-            },
-            "sameAs": [
-              "https://t.me/EvtushenkoJenya",
-              "https://wa.me/380637309392",
-              "https://maps.app.goo.gl/kUwLaeipqwgLQymPA"
-            ],
-            "hasOfferCatalog": {
-              "@type": "OfferCatalog",
-              "name": "Послуги та вартість",
-              "itemListElement": [
-                {
-                  "@type": "Offer",
-                  "url": "https://utopiar-garden.dp.ua/#services",
-                  "itemOffered": {
-                    "@type": "Service",
-                    "name": "Щомісячний абонемент",
-                    "description": "вартість залежить від площі ділянки, переліку рослин та регулярності виїздів (2–4 рази на місяць)"
-                  },
-                  "priceSpecification": {
-                    "@type": "PriceSpecification",
-                    "minPrice": 4000,
-                    "priceCurrency": "UAH",
-                    "unitText": "міс"
-                  }
-                },
-                {
-                  "@type": "Offer",
-                  "url": "https://utopiar-garden.dp.ua/#services",
-                  "itemOffered": {
-                    "@type": "Service",
-                    "name": "Топіарна стрижка рослин"
-                  },
-                  "priceSpecification": {
-                    "@type": "PriceSpecification",
-                    "minPrice": 200,
-                    "priceCurrency": "UAH"
-                  }
-                },
-                {
-                  "@type": "Offer",
-                  "url": "https://utopiar-garden.dp.ua/#services",
-                  "itemOffered": {
-                    "@type": "Service",
-                    "name": "Формування та догляд за нівакі"
-                  }
-                },
-                {
-                  "@type": "Offer",
-                  "url": "https://utopiar-garden.dp.ua/#services",
-                  "itemOffered": {
-                    "@type": "Service",
-                    "name": "Чистка, зв'язка та стрижка туй"
-                  },
-                  "priceSpecification": {
-                    "@type": "PriceSpecification",
-                    "minPrice": 200,
-                    "priceCurrency": "UAH",
-                    "unitText": "м.п."
-                  }
-                },
-                {
-                  "@type": "Offer",
-                  "url": "https://utopiar-garden.dp.ua/#services",
-                  "itemOffered": {
-                    "@type": "Service",
-                    "name": "Стрижка живих огорож"
-                  },
-                  "priceSpecification": {
-                    "@type": "PriceSpecification",
-                    "minPrice": 80,
-                    "priceCurrency": "UAH",
-                    "unitText": "м²"
-                  }
-                },
-                {
-                  "@type": "Offer",
-                  "url": "https://utopiar-garden.dp.ua/#services",
-                  "itemOffered": {
-                    "@type": "Service",
-                    "name": "Обрізка плодових та декоративних дерев"
-                  },
-                  "priceSpecification": {
-                    "@type": "PriceSpecification",
-                    "minPrice": 150,
-                    "priceCurrency": "UAH",
-                    "unitText": "м.п."
-                  }
-                },
-                {
-                  "@type": "Offer",
-                  "url": "https://utopiar-garden.dp.ua/#services",
-                  "itemOffered": {
-                    "@type": "Service",
-                    "name": "Сезонна обрізка троянд, гортензій та квітучих кущів"
-                  },
-                  "priceSpecification": {
-                    "@type": "PriceSpecification",
-                    "minPrice": 100,
-                    "priceCurrency": "UAH"
-                  }
-                },
-                {
-                  "@type": "Offer",
-                  "url": "https://utopiar-garden.dp.ua/#services",
-                  "itemOffered": {
-                    "@type": "Service",
-                    "name": "Комплексна обробка від хвороб та шкідників",
-                    "description": "або 1 000 грн за 10 л бакової суміші"
-                  },
-                  "priceSpecification": {
-                    "@type": "PriceSpecification",
-                    "minPrice": 500,
-                    "priceCurrency": "UAH",
-                    "unitText": "сотка"
-                  }
-                },
-                {
-                  "@type": "Offer",
-                  "url": "https://utopiar-garden.dp.ua/#services",
-                  "itemOffered": {
-                    "@type": "Service",
-                    "name": "Стрижка газону",
-                    "description": "газонокосаркою"
-                  },
-                  "priceSpecification": {
-                    "@type": "PriceSpecification",
-                    "minPrice": 400,
-                    "priceCurrency": "UAH",
-                    "unitText": "сотка"
-                  }
-                },
-                {
-                  "@type": "Offer",
-                  "url": "https://utopiar-garden.dp.ua/#services",
-                  "itemOffered": {
-                    "@type": "Service",
-                    "name": "Скарифікація та аерація газону",
-                    "description": "вичісування / прорізання"
-                  },
-                  "priceSpecification": {
-                    "@type": "PriceSpecification",
-                    "minPrice": 1000,
-                    "priceCurrency": "UAH",
-                    "unitText": "сотка"
-                  }
-                },
-                {
-                  "@type": "Offer",
-                  "url": "https://utopiar-garden.dp.ua/#services",
-                  "itemOffered": {
-                    "@type": "Service",
-                    "name": "Підживлення рослин та газону",
-                    "description": "внесення добрив, + вартість матеріалу"
-                  },
-                  "priceSpecification": {
-                    "@type": "PriceSpecification",
-                    "minPrice": 200,
-                    "priceCurrency": "UAH",
-                    "unitText": "сотка"
-                  }
-                },
-                {
-                  "@type": "Offer",
-                  "url": "https://utopiar-garden.dp.ua/#services",
-                  "itemOffered": {
-                    "@type": "Service",
-                    "name": "Посів газону",
-                    "description": "з підготовкою ґрунту, + вартість матеріалу"
-                  },
-                  "priceSpecification": {
-                    "@type": "PriceSpecification",
-                    "minPrice": 250,
-                    "priceCurrency": "UAH",
-                    "unitText": "м²"
-                  }
-                },
-                {
-                  "@type": "Offer",
-                  "url": "https://utopiar-garden.dp.ua/#services",
-                  "itemOffered": {
-                    "@type": "Service",
-                    "name": "Прибирання території та розчищення ділянок"
-                  },
-                  "priceSpecification": {
-                    "@type": "PriceSpecification",
-                    "minPrice": 600,
-                    "priceCurrency": "UAH",
-                    "unitText": "сотка"
-                  }
-                },
-                {
-                  "@type": "Offer",
-                  "url": "https://utopiar-garden.dp.ua/#services",
-                  "itemOffered": {
-                    "@type": "Service",
-                    "name": "Покос бур'янів та занедбаних ділянок",
-                    "description": "тримером"
-                  },
-                  "priceSpecification": {
-                    "@type": "PriceSpecification",
-                    "minPrice": 200,
-                    "priceCurrency": "UAH",
-                    "unitText": "сотка"
-                  }
-                },
-                {
-                  "@type": "Offer",
-                  "url": "https://utopiar-garden.dp.ua/#services",
-                  "itemOffered": {
-                    "@type": "Service",
-                    "name": "Миття тротуарної плитки, парканів та споруд",
-                    "description": "високим тиском"
-                  },
-                  "priceSpecification": {
-                    "@type": "PriceSpecification",
-                    "minPrice": 30,
-                    "priceCurrency": "UAH",
-                    "unitText": "м²"
-                  }
-                }
-              ]
-            },
-            "hasMap": "https://maps.app.goo.gl/kUwLaeipqwgLQymPA"
-          },
-          {
-            "@type": "FAQPage",
-            "@id": "https://utopiar-garden.dp.ua/#faq",
-            "mainEntity": [
-              {
-                "@type": "Question",
-                "name": "Скільки коштує виїзд майстра?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "Мінімальна вартість виїзду на об'єкт — від 2 000 грн. Вона узгоджується індивідуально і зараховується у вартість робіт при замовленні послуг."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "Як дізнатися ціну, не чекаючи майстра?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "Скористайтесь безкоштовною онлайн-оцінкою за 15 хвилин. Надішліть коротке відео або кілька фото вашої ділянки у Viber, Telegram або WhatsApp. Ми орієнтовно прорахуємо вартість робіт і відповімо на всі питання."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "Вказані ціни остаточні?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "Ні, ціни орієнтовні. Кінцева вартість залежить від обсягу робіт, стану насаджень та рельєфу."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "Що відбувається під час виїзду майстра?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "Фахівець приїжджає безпосередньо на ділянку: Точні заміри та оцінка стану рослин; Професійна консультація; Складання детального кошторису."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "Матеріали та добрива входять у ціну?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "Для підживлення рослин і газону та для посіву газону вартість матеріалу додається до вказаної ціни."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "Що входить у щомісячний абонемент?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "Комплексний догляд «Під ключ» від 4 000 грн / міс. Вартість залежить від площі ділянки, переліку рослин та регулярності виїздів (2–4 рази на місяць). До нього входять: Регулярний догляд за газоном (стрижка, кромкування, аерація); Підтримка чистоти клумб; Комплексний захист саду (профілактична обробка від шкідників та хвороб); Сезонне підживлення (внесення збалансованих добрив для рослин і газону); Контроль автополиву (чистота форсунок, робота ліній); Прибирання території після доглядових робіт."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "Скільки коштує прибирання та розчищення ділянки?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "Вартість розраховується індивідуально. Надішліть фото або відео ділянки, і ми підкажемо орієнтовну ціну."
-                }
-              }
-            ]
-          }
-        ]
-      }
-    </script>
+    <!--/preloader-->
   </head>
   <body>
+    <!--preloader-->
     <div id="preloader" role="status" aria-live="polite">
       <div class="pl-strips" aria-hidden="true">
         <i style="--i: 0"></i><i style="--i: 1"></i><i style="--i: 2"></i
@@ -537,29 +143,13 @@
         >
       </div>
     </div>
+    <!--/preloader-->
 
-    <div id="root"></div>
+    <!-- Сторінку вставляє prerender. Порожньо лише в dev-режимі -->
+    <div id="root"><!--app-html--></div>
 
-    <!-- Без JavaScript: короткий текст для користувачів і пошукових роботів -->
-    <noscript>
-      <main
-        style="
-          max-width: 40rem;
-          margin: 0 auto;
-          padding: 2rem 1rem;
-          font-family: sans-serif;
-        "
-      >
-        <h1>UTopiar Garden: догляд за садом і територією у Дніпрі</h1>
-        <p>
-          Стрижка газону, обрізка дерев і кущів, прибирання території,
-          щомісячний абонемент на догляд за садом.
-        </p>
-        <p><a href="tel:+380637309392">+38 (063) 730-93-92</a></p>
-      </main>
-    </noscript>
-
-    <!-- Прибирає екран завантаження, коли готові сторінка, шрифти й головне фото (від 600 мс до 4 с) -->
+    <!--preloader-->
+    <!-- Прибирає екран завантаження, коли готові сторінка, шрифти й головне фото (від 600 мс до 2,5 с) -->
     <script>
       (function () {
         var html = document.documentElement;
@@ -571,7 +161,7 @@
 
         var started = performance.now();
         var MIN = 600;
-        var MAX = 4000;
+        var MAX = 2500;
         var finished = false;
 
         function finish() {
@@ -607,7 +197,7 @@
           return new Promise(function (resolve) {
             var tries = 0;
             (function look() {
-              var img = document.querySelector('#root img');
+              var img = document.querySelector('#top img');
               if (img) {
                 if (img.complete) return resolve();
                 img.addEventListener('load', resolve, { once: true });
@@ -624,7 +214,8 @@
         setTimeout(finish, MAX);
       })();
     </script>
+    <!--/preloader-->
 
-    <script type="module" src="/src/main.tsx"></script>
+    <script type="module" src="/src/entry-client.tsx"></script>
   </body>
 </html>

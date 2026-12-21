@@ -1,50 +1,31 @@
+import { useEffect } from 'react';
 import { Footer } from './components/layout/Footer';
 import { Header } from './components/layout/Header';
-import { Hero } from './components/sections/Hero';
-import { HowItWorks } from './components/sections/HowitWorks';
-import { Reviews } from './components/sections/Reviews';
-import { Faq } from './components/sections/Faq';
-import { Works } from './components/sections/Works';
-import { Services } from './components/sections/Services';
-import { navigation } from './data/site';
+import { NotFound } from './components/NotFound';
+import { ServicePage } from './components/ServicePage';
+import { Home } from './pages/Home';
+import { I18nContext, type Bundle } from './i18n';
+import { initReveal } from './lib/reveal';
+import type { Route } from './lib/routes';
 
-/**
- * Секции после Hero пока временные заглушки, чтобы проверить шапку (скролл и якоря).
- * Дальше заменим на реальные секции.
- */
-export default function App() {
+/* Одна сторінка сайту. Однаково рендериться на сервері (prerender) і в браузері (гідрація). */
+export default function App({ route, bundle }: { route: Route; bundle: Bundle }) {
+  const { lang, page } = route;
+
+  /* Після гідрації: плавна поява блоків при скролі */
+  useEffect(() => initReveal(), []);
+
   return (
-    <>
+    <I18nContext.Provider
+      value={{ lang, page, t: bundle.dict, pages: bundle.pages }}
+    >
       <Header />
       <main>
-        <Hero />
-
-        <Services />
-        <HowItWorks />
-        <Works />
-        <Reviews />
-        <Faq />
-
-        {navigation
-          .filter(
-            (item) =>
-              item.href !== '#services' &&
-              item.href !== '#steps' &&
-              item.href !== '#works' &&
-              item.href !== '#faq' &&
-              item.href !== '#reviews',
-          )
-          .map((item) => (
-            <section
-              key={item.href}
-              id={item.href.slice(1)}
-              className="grid min-h-[60svh] place-items-center border-t border-forest-900/10 px-4"
-            >
-              <h2 className="text-h2">{item.label}</h2>
-            </section>
-          ))}
+        {page.kind === 'home' && <Home />}
+        {page.kind === 'service' && <ServicePage id={page.id} />}
+        {page.kind === 'notFound' && <NotFound />}
       </main>
       <Footer />
-    </>
+    </I18nContext.Provider>
   );
 }

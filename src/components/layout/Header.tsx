@@ -1,13 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  ArrowUpRightIcon,
-  CaretDownIcon,
-  PhoneCallIcon,
-} from '@phosphor-icons/react';
+  PiArrowUpRightBold,
+  PiCaretDownBold,
+  PiPhoneCallBold,
+  PiPhoneCallFill,
+} from 'react-icons/pi';
 import { FaTelegram, FaViber, FaWhatsapp } from 'react-icons/fa6';
 import logo from '../../assets/logo.svg';
-import { business, contacts, navigation } from '../../data/site';
+import { contacts, linkProps, messengers } from '../../config/site';
+import { useI18n } from '../../i18n';
+import { navItems } from '../../lib/nav';
+import { homePath } from '../../lib/routes';
 import { cn } from '../../lib/cn';
+import { LangMenu, LangSwitch } from './LangSwitch';
 
 /* Общие классы, чтобы не повторять по файлу */
 const wrap = 'mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8';
@@ -18,7 +23,18 @@ const ctaButton =
 const messengerButton =
   'flex flex-col items-center gap-1.5 rounded-2xl border-2 border-forest-900/15 px-2 py-3 font-display text-xs font-semibold text-forest-900 transition-[scale,background-color] duration-200 active:scale-95 active:bg-forest-900/10';
 
+const contactIcons = {
+  phone: PiPhoneCallFill,
+  telegram: FaTelegram,
+  viber: FaViber,
+  whatsapp: FaWhatsapp,
+} as const;
+
 export function Header() {
+  const { lang, page, t } = useI18n();
+  const navigation = navItems(t, lang);
+  const isHome = page.kind === 'home';
+
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [contactOpen, setContactOpen] = useState(false);
@@ -63,7 +79,7 @@ export function Header() {
   }, []);
 
   /* Пока меню открыто: страница не скроллится, Escape закрывает,
-     при переходе на десктопную ширину меню закрывается само. */
+     при переходе на ширину с полным меню (xl) закрывается само. */
   useEffect(() => {
     if (!open) return;
 
@@ -71,7 +87,7 @@ export function Header() {
     const previousOverflow = root.style.overflow;
     root.style.overflow = 'hidden';
 
-    const desktop = window.matchMedia('(min-width: 1024px)');
+    const desktop = window.matchMedia('(min-width: 1280px)');
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setOpen(false);
     };
@@ -91,12 +107,13 @@ export function Header() {
   return (
     <header className="sticky top-0 z-50">
       {/* Фон: сверху его нет, при скролле или открытом меню плавно появляется.
-          Blur только на десктопе, на телефонах он тяжёлый для GPU. */}
+          Без backdrop-blur: размытие под липкой шапкой перерисовывается на каждом кадре
+          прокрутки и давало подвисания до 200+ мс. Сплошной фон: сквозь него не проступает текст. */}
       <div
         aria-hidden
         className={cn(
-          'absolute inset-0 -z-10 border-b border-forest-900/10 bg-cream-100/95 opacity-0 transition-opacity duration-300 lg:bg-cream-100/80 lg:backdrop-blur-md',
-          (scrolled || open) && 'opacity-100',
+          'absolute inset-0 -z-10 border-b border-forest-900/10 bg-cream-100 transition-opacity duration-300',
+          scrolled || open ? 'opacity-100' : 'opacity-0',
         )}
       />
 
@@ -107,31 +124,32 @@ export function Header() {
         )}
       >
         <a
-          href="#top"
-          aria-label="UTopiar Garden, на початок"
+          href={isHome ? '#top' : homePath(lang)}
+          aria-label={t.header.homeAria}
           className="shrink-0 rounded-md"
         >
           <img
             src={logo}
             alt="UTopiar Garden"
+            width={336}
+            height={93}
             className="h-9 w-auto lg:h-10"
-            fetchPriority="high"
           />
         </a>
 
-        {/* Навигация: десктоп */}
-        <nav aria-label="Основна навігація" className="hidden lg:block">
+        {/* Навигация: десктоп от 1280px. Уже (1024–1279) пункты живут в бургер-меню */}
+        <nav aria-label={t.header.mainNav} className="hidden xl:block">
           <ul className="flex items-center gap-1">
             {navigation.map((item) => (
               <li key={item.href}>
                 <a
                   href={item.href}
-                  className="group relative block px-4 py-2 font-medium whitespace-nowrap text-ink-700 transition-colors hover:text-forest-900"
+                  className="group relative block px-3 py-2 font-medium whitespace-nowrap text-ink-700 transition-colors hover:text-forest-900"
                 >
                   {item.label}
                   <span
                     aria-hidden
-                    className="absolute inset-x-4 bottom-0.5 h-[3px] origin-left scale-x-0 rounded-full bg-lime-500 transition-transform duration-300 ease-out group-hover:scale-x-100"
+                    className="absolute inset-x-3 bottom-0.5 h-[3px] origin-left scale-x-0 rounded-full bg-lime-500 transition-transform duration-300 ease-out group-hover:scale-x-100"
                   />
                 </a>
               </li>
@@ -139,91 +157,84 @@ export function Header() {
           </ul>
         </nav>
 
-        {/* Справа: десктоп. Кнопка раскрывает мини-меню с тремя мессенджерами */}
-        <div ref={contactRef} className="relative hidden shrink-0 lg:block">
-          <button
-            type="button"
-            aria-haspopup="true"
-            aria-expanded={contactOpen}
-            aria-controls="contact-menu"
-            onClick={() => setContactOpen((value) => !value)}
-            className={cn(ctaButton, 'h-11 px-5 text-sm')}
-          >
-            Отримати розрахунок
-            <CaretDownIcon
-              aria-hidden
-              weight="bold"
-              className={cn(
-                'size-4 transition-transform duration-200',
-                contactOpen && 'rotate-180',
-              )}
-            />
-          </button>
+        {/* Справа: от 1024px. Язык + кнопка с мини-меню из трёх мессенджеров */}
+        <div className="ml-auto hidden shrink-0 items-center gap-3 lg:flex xl:ml-0">
+          <LangMenu />
 
-          <div
-            id="contact-menu"
-            className={cn(
-              'absolute top-full right-0 mt-3 flex origin-top-right gap-2 rounded-2xl border border-forest-900/10 bg-cream-50 p-2 shadow-lift transition-[opacity,translate,scale,visibility] duration-200 ease-out',
-              contactOpen
-                ? 'visible translate-y-0 scale-100 opacity-100'
-                : 'invisible -translate-y-2 scale-95 opacity-0',
-            )}
-          >
-            {[
-              {
-                ...contacts.telegram,
-                Icon: FaTelegram,
-                name: 'Telegram',
-                blank: true,
-              },
-              { ...contacts.viber, Icon: FaViber, name: 'Viber', blank: false },
-              {
-                ...contacts.whatsapp,
-                Icon: FaWhatsapp,
-                name: 'WhatsApp',
-                blank: true,
-              },
-            ].map(({ href, Icon, name, blank }) => (
-              <a
-                key={name}
-                href={href}
-                {...(blank
-                  ? { target: '_blank', rel: 'noopener noreferrer' }
-                  : {})}
-                aria-label={`Записатися в ${name}`}
-                title={name}
-                tabIndex={contactOpen ? 0 : -1}
-                onClick={() => setContactOpen(false)}
-                className="grid size-12 place-items-center rounded-xl bg-forest-900 text-cream-50 transition-[translate,background-color,color] duration-200 hover:-translate-y-0.5 hover:bg-lime-400 hover:text-forest-950"
-              >
-                <Icon aria-hidden className="size-6" />
-              </a>
-            ))}
+          <div ref={contactRef} className="relative">
+            <button
+              type="button"
+              aria-haspopup="true"
+              aria-expanded={contactOpen}
+              aria-controls="contact-menu"
+              onClick={() => setContactOpen((value) => !value)}
+              className={cn(ctaButton, 'h-11 px-5 text-sm')}
+            >
+              {t.header.cta}
+              <PiCaretDownBold
+                aria-hidden
+                className={cn(
+                  'size-4 transition-transform duration-200',
+                  contactOpen && 'rotate-180',
+                )}
+              />
+            </button>
+
+            <div
+              id="contact-menu"
+              className={cn(
+                'absolute top-full right-0 mt-3 flex origin-top-right gap-2 rounded-2xl border border-forest-900/10 bg-cream-50 p-2 shadow-lift transition-[opacity,translate,scale,visibility] duration-200 ease-out',
+                contactOpen
+                  ? 'visible translate-y-0 scale-100 opacity-100'
+                  : 'invisible -translate-y-2 scale-95 opacity-0',
+              )}
+            >
+              {[contacts.phone, ...messengers].map((c) => {
+                const Icon = contactIcons[c.id as keyof typeof contactIcons];
+                return (
+                  <a
+                    key={c.id}
+                    href={c.href}
+                    {...linkProps(c)}
+                    aria-label={
+                      c.id === 'phone'
+                        ? `${t.common.call} ${c.display}`
+                        : `${t.common.bookIn} ${c.name}`
+                    }
+                    title={c.id === 'phone' ? c.display : c.name}
+                    tabIndex={contactOpen ? 0 : -1}
+                    onClick={() => setContactOpen(false)}
+                    className="grid size-12 place-items-center rounded-xl bg-forest-900 text-cream-50 transition-[translate,background-color,color] duration-200 hover:-translate-y-0.5 hover:bg-lime-400 hover:text-forest-950"
+                  >
+                    <Icon aria-hidden className="size-6" />
+                  </a>
+                );
+              })}
+            </div>
           </div>
         </div>
 
-        {/* Справа: мобильный (звонок + бургер) */}
-        <div className="flex items-center gap-2 lg:hidden">
+        {/* Справа: телефон (звонок + бургер); на 1024–1279 только бургер */}
+        <div className="flex items-center gap-2 xl:hidden">
           <a
             href={contacts.phone.href}
-            aria-label={contacts.phone.label}
-            className="relative grid size-11 place-items-center rounded-full bg-lime-400 text-forest-950 shadow-cta transition-[scale] duration-200 active:scale-95"
+            aria-label={`${t.common.call} ${contacts.phone.display}`}
+            className="relative grid size-11 lg:hidden place-items-center rounded-full bg-lime-400 text-forest-950 shadow-cta transition-[scale] duration-200 active:scale-95"
           >
             {/* Пульсирующее кольцо: только transform + opacity */}
             <span
               aria-hidden
               className="absolute inset-0 animate-ring rounded-full bg-lime-400"
             />
-            <PhoneCallIcon
+            <PiPhoneCallFill
               aria-hidden
-              weight="fill"
               className="relative size-5"
             />
           </a>
 
           <button
             type="button"
-            aria-label={open ? 'Закрити меню' : 'Відкрити меню'}
+            aria-label={open ? t.header.closeMenu : t.header.openMenu}
             aria-expanded={open}
             aria-controls="mobile-menu"
             onClick={() => setOpen((value) => !value)}
@@ -249,19 +260,19 @@ export function Header() {
       </div>
 
       {/* Мобильное меню на весь экран. Анимация: только opacity + translate (GPU).
-          top-16 = высота шапки на мобильном. */}
+          top = высота шапки: 4rem на телефоне, 4.5rem от lg. */}
       <div
         id="mobile-menu"
         style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
         className={cn(
-          'bg-grain fixed inset-x-0 top-16 bottom-0 z-40 overflow-y-auto overscroll-contain bg-cream-100 transition-[opacity,translate,visibility] duration-300 ease-out lg:hidden',
+          'bg-grain fixed inset-x-0 top-16 bottom-0 z-40 overflow-y-auto overscroll-contain bg-cream-100 transition-[opacity,translate,visibility] duration-300 ease-out lg:top-[4.5rem] xl:hidden',
           open
             ? 'visible translate-y-0 opacity-100'
             : 'invisible -translate-y-3 opacity-0',
         )}
       >
         <div className={cn(wrap, 'flex min-h-full flex-col py-4')}>
-          <nav aria-label="Мобільне меню">
+          <nav aria-label={t.header.mobileNav}>
             <ul>
               {navigation.map((item, index) => (
                 <li
@@ -282,9 +293,8 @@ export function Header() {
                     className="flex items-center justify-between border-b border-forest-900/10 py-4 font-display text-2xl font-semibold text-forest-900 transition-colors active:text-forest-600"
                   >
                     {item.label}
-                    <ArrowUpRightIcon
+                    <PiArrowUpRightBold
                       aria-hidden
-                      weight="bold"
                       className="size-5 text-lime-500"
                     />
                   </a>
@@ -304,19 +314,17 @@ export function Header() {
               open ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0',
             )}
           >
-            <p className="mb-3 text-sm text-ink-500">
-              Опишіть завдання або надішліть фото ділянки, і ми порахуємо
-              вартість.
-            </p>
+            <LangSwitch className="mb-6 w-max lg:hidden" />
+
+            <p className="mb-3 text-sm text-ink-500">{t.header.menuHint}</p>
 
             <a
               href={contacts.telegram.href}
-              target="_blank"
-              rel="noopener noreferrer"
+              {...linkProps(contacts.telegram)}
               className={cn(ctaButton, 'h-14 w-full px-8 text-base')}
             >
               <FaTelegram aria-hidden className="size-5" />
-              Записатися в Telegram
+              {t.common.bookIn} Telegram
             </a>
 
             <div className="mt-3 grid grid-cols-3 gap-3">
@@ -326,21 +334,20 @@ export function Header() {
               </a>
               <a
                 href={contacts.whatsapp.href}
-                target="_blank"
-                rel="noopener noreferrer"
+                {...linkProps(contacts.whatsapp)}
                 className={messengerButton}
               >
                 <FaWhatsapp aria-hidden className="size-5" />
                 WhatsApp
               </a>
               <a href={contacts.phone.href} className={messengerButton}>
-                <PhoneCallIcon aria-hidden weight="bold" className="size-5" />
-                Дзвінок
+                <PiPhoneCallBold aria-hidden className="size-5" />
+                {t.common.callShort}
               </a>
             </div>
 
             <p className="mt-4 pb-2 text-center text-sm text-ink-500">
-              {business.workHours}
+              {t.business.workHours}
             </p>
           </div>
         </div>

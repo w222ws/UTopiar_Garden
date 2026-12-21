@@ -55,7 +55,7 @@
 
   /* --- Анимации --- */
   --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
-  --animate-fade-up: fade-up 0.7s var(--ease-soft) both;
+  --animate-fade-up: fade-up 0.7s var(--ease-soft) backwards;
   --animate-float: float 6s ease-in-out infinite;
   --animate-ring: ring 2.8s var(--ease-soft) infinite;
 
@@ -263,23 +263,81 @@
   background-size: 14px 14px;
 }
 
+/* Емодзі системним шрифтом: інакше браузер качає зайвий файл Onest (symbols) і заново верстає текст */
+@utility font-emoji {
+  font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;
+}
+
 /* Отступ под вырез iPhone для липких панелей */
 @utility pb-safe {
   padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
 }
 
-/* Появление при скролле: компонент добавляет data-visible="true" */
-@utility reveal {
-  opacity: 0;
-  transform: translateY(18px);
-  transition:
-    opacity 0.7s var(--ease-soft),
-    transform 0.7s var(--ease-soft);
-
-  &[data-visible='true'] {
-    opacity: 1;
-    transform: none;
+/* ==========================================================================
+   Поява при скролі (src/lib/reveal.ts). Лише opacity і transform.
+   fill-mode backwards: під час затримки діє кадр «from», а після кінця анімація
+   повністю відпускає елемент (з both вона «висіла» б на ньому назавжди).
+   Ховаємо до появи тільки коли працює JS (клас .js на <html>),
+   тож без JS і для роботів увесь текст видно одразу.
+   ========================================================================== */
+@keyframes reveal-up {
+  from {
+    opacity: 0;
+    transform: translateY(var(--reveal-y, 18px));
   }
+}
+@keyframes mask-up {
+  from {
+    transform: translateY(var(--mask-from, 105%));
+  }
+}
+
+.js [data-reveal='fade']:not([data-visible]) {
+  opacity: 0;
+}
+[data-reveal='fade'][data-visible] {
+  animation: reveal-up 0.7s var(--ease-soft) var(--d, 0s) backwards;
+}
+
+/* Слова під маскою: <span class="mask-word"><span>Слово</span></span> */
+.mask-word {
+  display: inline-block;
+  overflow: hidden;
+  padding-bottom: 0.12em;
+  vertical-align: bottom;
+}
+.mask-word > span {
+  display: inline-block;
+}
+.js [data-reveal='mask']:not([data-visible]) .mask-word > span {
+  transform: translateY(105%);
+}
+[data-reveal='mask'][data-visible] .mask-word > span {
+  animation: mask-up 0.9s var(--ease-soft) var(--d, 0s) backwards;
+}
+
+/* Hero: стартує, коли знято екран завантаження (з <html> прибрано .is-loading) */
+.hero-line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.1em;
+}
+.hero-line > span {
+  display: block;
+}
+.js.is-loading .hero-rise {
+  opacity: 0;
+}
+.js.is-loading .hero-line > span {
+  transform: translateY(108%);
+}
+.js:not(.is-loading) .hero-rise {
+  --reveal-y: 16px;
+  animation: reveal-up 0.6s var(--ease-soft) var(--d, 0s) backwards;
+}
+.js:not(.is-loading) .hero-line > span {
+  --mask-from: 108%;
+  animation: mask-up 0.85s var(--ease-soft) var(--d, 0s) backwards;
 }
 
 /* ==========================================================================
@@ -293,41 +351,8 @@
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-  }
-  .reveal {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-/* ==========================================================================
-   Галерея робіт: картка збільшується й вирівнюється, коли опиняється по центру.
-   Лише transform і opacity, рахує браузер (scroll-driven animation). Де не підтримується,
-   картки просто лежать рівно.
-   ========================================================================== */
-@keyframes gallery-focus {
-  0% {
-    scale: 0.86;
-    rotate: -2.5deg;
-    opacity: 0.55;
-  }
-  50% {
-    scale: 1;
-    rotate: 0deg;
-    opacity: 1;
-  }
-  100% {
-    scale: 0.86;
-    rotate: 2.5deg;
-    opacity: 0.55;
-  }
-}
-
-@supports (animation-timeline: view()) {
-  .gallery-card {
-    animation: gallery-focus linear both;
-    animation-timeline: view(inline);
   }
 }

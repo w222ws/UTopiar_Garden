@@ -1,36 +1,48 @@
+/* Відгуки клієнтів. Текст відгуку — цитата як є, не перекладаємо.
+   place і service перекладаються: { uk, ru }. */
+import type { Lang } from '../lib/routes';
+
+type Localized = Record<Lang, string>;
+
 export interface Review {
   name: string;
-  place?: string;
-  service?: string;
+  place?: Localized;
+  service?: Localized;
   text: string;
   source?: string;
   avatar?: string;
 }
 
+const dnipro: Localized = { uk: 'Дніпро', ru: 'Днепр' };
+
 export const reviews: Review[] = [
   {
     name: 'Анна',
-    place: 'Дніпро',
-    service: 'Сезонний догляд за газоном та туями',
+    place: dnipro,
+    service: {
+      uk: 'Сезонний догляд за газоном та туями',
+      ru: 'Сезонный уход за газоном и туями',
+    },
     text: 'Зверталася щодо сезонного догляду за газоном та туями. Хлопці швидко привели територію до  ладу: зробили,  підстригли газон, вичесали його, почистили смарагди, вивезли все сміття. Ділянка виглядає дуже охайно, роботою повністю задоволені. Рекомендую!',
     source: 'Google',
   },
   {
     name: 'Фарміла',
-    place: 'Дніпро',
-    service: 'Комплексна робота з туями та обробка саду',
+    place: dnipro,
+    service: {
+      uk: 'Комплексна робота з туями та обробка саду',
+      ru: 'Комплексная работа с туями и обработка сада',
+    },
     text: 'Замовляли комплексну роботу з туями, а також обробку саду. Зробили все дуже акуратно, дали слушні рекомендації щодо подальшого поливу та догляду за рослинами. Ціни адекватні, підхід відповідальний. Будемо звертатися ще.',
     source: 'Google',
   },
   {
     name: 'Єгор Євтушенко',
-    place: 'Дніпро',
-    service: 'Догляд за газоном',
+    place: dnipro,
+    service: { uk: 'Догляд за газоном', ru: 'Уход за газоном' },
     text: 'Заказывал уход за газоном, сделали все быстро и на высшем уровне. Цены доступные, делают качественно, рекомендую 👍',
     source: 'Google',
   },
 ];
 
 export const MIN_CARDS = 3;
-
-export const reviewLink = 'https://maps.app.goo.gl/kUwLaeipqwgLQymPA';

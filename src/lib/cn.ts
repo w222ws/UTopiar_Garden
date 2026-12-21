@@ -1,10 +1,8 @@
 import { clsx, type ClassValue } from 'clsx';
-import { twMerge } from 'tailwind-merge';
 
 /**
- * Склеює класи й розумно вирішує конфлікти Tailwind:
- * cn("px-4", isBig && "px-8") → "px-8"
+ * Склеює класи з умовами: cn('px-4', open && 'opacity-100').
+ * Без tailwind-merge (−27 КБ JS): конфліктні класи (opacity-0 + opacity-100)
+ * не передаємо разом, а пишемо через тернарник.
  */
-export function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs));
-}
+export const cn = (...inputs: ClassValue[]) => clsx(inputs);

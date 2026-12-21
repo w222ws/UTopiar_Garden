@@ -1,0 +1,22 @@
+# Netlify: збирання і заголовки.
+# Сторінки — готові HTML-файли, тож редиректів на index.html немає.
+# Невідома адреса → dist/404.html з кодом 404 (Netlify робить це сам).
+
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Файли з хешем у назві: вічний кеш
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"

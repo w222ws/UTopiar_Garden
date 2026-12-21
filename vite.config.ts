@@ -4,4 +4,8 @@ import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  build: {
+    /* manifest потрібен prerender-у, щоб поставити modulepreload на чанк мови */
+    manifest: true,
+  },
 });
