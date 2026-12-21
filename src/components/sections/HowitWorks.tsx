@@ -152,7 +152,7 @@ function ChatMock() {
                       <span className="relative grid aspect-square place-items-center rounded-lg bg-forest-900">
                         <span className="ml-0.5 size-0 border-y-[6px] border-l-[10px] border-y-transparent border-l-lime-400" />
                         <span className="absolute right-1 bottom-0.5 text-[0.5625rem] font-semibold text-cream-50">
-                          0:12
+                          0:23
                         </span>
                       </span>
                     </div>
