@@ -274,7 +274,16 @@ export function renderHead(route: Route, bundle: Bundle): string {
     tags.push(`<meta name="robots" content="noindex, follow" />`);
   }
 
-  const ogTitle = page.kind === 'home' ? dict.meta.ogTitle : meta.title;
+  /* Превью ссылки: без цін. Головна має свій текст, послуга: h1 + «оцінка за фото за 15 хв» */
+  const { ogTitle, ogDescription } =
+    page.kind === 'home'
+      ? { ogTitle: dict.meta.ogTitle, ogDescription: dict.meta.ogDescription }
+      : page.kind === 'service'
+        ? {
+            ogTitle: `${bundle.pages[page.id].h1} | ${BRAND_SHORT}`,
+            ogDescription: `${bundle.pages[page.id].lead} ${dict.meta.ogCta}`,
+          }
+        : { ogTitle: meta.title, ogDescription: meta.description };
   tags.push(
     `<meta property="og:site_name" content="${BRAND}" />`,
     `<meta property="og:locale" content="${OG_LOCALE[lang]}" />`,
@@ -282,7 +291,7 @@ export function renderHead(route: Route, bundle: Bundle): string {
       (l) => `<meta property="og:locale:alternate" content="${OG_LOCALE[l]}" />`,
     ),
     `<meta property="og:title" content="${esc(ogTitle)}" />`,
-    `<meta property="og:description" content="${esc(meta.description)}" />`,
+    `<meta property="og:description" content="${esc(ogDescription)}" />`,
     `<meta property="og:image" content="${OG_IMAGE.url}" />`,
     `<meta property="og:image:width" content="${OG_IMAGE.width}" />`,
     `<meta property="og:image:height" content="${OG_IMAGE.height}" />`,
@@ -290,7 +299,7 @@ export function renderHead(route: Route, bundle: Bundle): string {
     `<meta property="og:image:alt" content="${esc(dict.meta.ogImageAlt)}" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
     `<meta name="twitter:title" content="${esc(ogTitle)}" />`,
-    `<meta name="twitter:description" content="${esc(meta.description)}" />`,
+    `<meta name="twitter:description" content="${esc(ogDescription)}" />`,
     `<meta name="twitter:image" content="${OG_IMAGE.url}" />`,
     `<meta name="geo.region" content="UA-12" />`,
     `<meta name="geo.placename" content="${esc(dict.meta.city)}" />`,

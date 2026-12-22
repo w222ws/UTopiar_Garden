@@ -276,6 +276,13 @@
   background-size: 14px 14px;
 }
 
+/* Прайс на телефоні: з'єднання активної кнопки з панеллю проявляється (Bridge у Services.tsx) */
+@keyframes bridge-in {
+  from {
+    opacity: 0;
+  }
+}
+
 /* Емодзі системним шрифтом: інакше браузер качає зайвий файл Onest (symbols) і заново верстає текст */
 @utility font-emoji {
   font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;

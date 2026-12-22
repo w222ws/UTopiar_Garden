@@ -57,12 +57,105 @@ const icons: Record<IconName, ComponentType<IconProps>> = {
   calendar: PiCalendarCheckBold,
 };
 
+const DEFAULT_TAB = Math.max(
+  0,
+  groups.findIndex((group) => group.id === 'lawn'),
+);
+
 const STEP: Record<string, number> = {
   ArrowRight: 1,
   ArrowDown: 1,
   ArrowLeft: -1,
   ArrowUp: -1,
 };
+
+/*
+  Десктоп: увігнутий кут між активною вкладкою і лівим краєм панелі (вкладка «перетікає» в панель).
+  SVG-дуга, а не градієнт: край згладжений. Квадрат r×r у проміжку між колонкою і панеллю,
+  плюс o=2px заходу і у вкладку, і в панель (того ж кольору), тож щілини немає.
+  r не більший за проміжок (gap-6 = 24px), щоб не налазити на сусідні картки.
+*/
+const FILLET = { r: 20, o: 2 };
+
+function Fillet({ above, className }: { above?: boolean; className?: string }) {
+  const { r, o } = FILLET;
+  const size = r + o;
+  const d = above
+    ? `M0 ${size}H${size}V0H${r}A${r} ${r} 0 0 1 0 ${r}Z`
+    : `M0 0H${size}V${size}H${r}A${r} ${r} 0 0 0 0 ${o}Z`;
+  return (
+    <svg
+      aria-hidden
+      width={size}
+      height={size}
+      viewBox={`0 0 ${size} ${size}`}
+      className={cn('pointer-events-none absolute -right-0.5 hidden fill-cream-50 lg:block', className)}
+    >
+      <path d={d} />
+    </svg>
+  );
+}
+
+/*
+  Телефон: увігнутий кут між боком «шиї» активної картки і верхом панелі.
+  Та сама SVG-дуга, що й на десктопі: r = 12px, o = 2px заходу в шию і в панель.
+  side: з якого боку картки кут.
+*/
+const SIDE_FILLET = { r: 12, o: 2 };
+
+function SideFillet({ side, className }: { side: 'left' | 'right'; className?: string }) {
+  const { r, o } = SIDE_FILLET;
+  const size = r + o;
+  const d =
+    side === 'right'
+      ? `M0 0H${o}A${r} ${r} 0 0 0 ${size} ${r}V${size}H0Z`
+      : `M${size} 0H${r}A${r} ${r} 0 0 1 0 ${r}V${size}H${size}Z`;
+  return (
+    <svg
+      aria-hidden
+      width={size}
+      height={size}
+      viewBox={`0 0 ${size} ${size}`}
+      className={cn(
+        'absolute fill-cream-50',
+        side === 'right' ? 'left-full' : 'right-full',
+        className,
+      )}
+    >
+      <path d={d} />
+    </svg>
+  );
+}
+
+/*
+  Телефон: «шия» на всю ширину активної картки — картка стікає в панель, як закладка в папці.
+  Смуга від нижніх кутів картки (накриває їхнє закруглення 16px) через проміжок 20px
+  і ще 2px у панель. Внизу з боку сусідніх карток — плавні увігнуті кути.
+  Крайня картка стоїть урівень з краєм панелі: з зовнішнього боку кута немає, бік іде
+  прямо в край панелі, а латка 20×20 накриває закруглений кут панелі (радіус 1.25rem).
+  Проявляється плавно. -z-10 у контексті картки: над її фоном, але під іконкою й підписом.
+  Розміри зав'язані на pb-[22px] у tablist (20px проміжок + 2px заходу) і -mt-0.5 панелі.
+*/
+function Neck({ first, last }: { first: boolean; last: boolean }) {
+  return (
+    <span
+      aria-hidden
+      className="pointer-events-none absolute inset-0 -z-10 animate-[bridge-in_0.22s_ease-out_backwards] lg:hidden"
+    >
+      <span className="absolute top-[calc(100%-14px)] -inset-x-0.5 h-[38px] bg-cream-50" />
+      {first ? (
+        <span className="absolute top-[calc(100%+22px)] -left-0.5 size-5 bg-cream-50" />
+      ) : (
+        <SideFillet side="left" className="top-[calc(100%+10px)]" />
+      )}
+      {last ? (
+        <span className="absolute top-[calc(100%+22px)] -right-0.5 size-5 bg-cream-50" />
+      ) : (
+        <SideFillet side="right" className="top-[calc(100%+10px)]" />
+      )}
+    </span>
+  );
+}
 
 /* Слово виїжджає з-під маски (CSS .mask-word), слова по черзі */
 function Word({
@@ -92,9 +185,14 @@ function Word({
 */
 export function Services() {
   const { lang, t } = useI18n();
-  const [active, setActive] = useState(0);
+  /* Спочатку відкритий «Газон»: найчастіший запит */
+  const [active, setActive] = useState(DEFAULT_TAB);
   const tabsRef = useRef<HTMLDivElement>(null);
   const words = t.services.heading.before.split(' ');
+
+  const open = (index: number) => {
+    if (index !== active) setActive(index);
+  };
 
   /* Стрілки перемикають вкладки по колу (як у WAI-ARIA tabs) */
   const onKeyDown = (event: KeyboardEvent) => {
@@ -102,7 +200,7 @@ export function Services() {
     if (!step) return;
     event.preventDefault();
     const next = (active + step + groups.length) % groups.length;
-    setActive(next);
+    open(next);
     const tabs = tabsRef.current?.querySelectorAll<HTMLElement>('[role="tab"]');
     tabs?.[next]?.focus();
   };
@@ -143,23 +241,35 @@ export function Services() {
             </Word>
           </h2>
 
-          {/* Вкладки + панель: один общий блок, одно появление */}
+          {/* Підказка: вкладки треба натискати */}
+          <p {...reveal()} className="mt-8 text-sm text-cream-50/70 lg:mt-10">
+            {t.services.tabsHint}
+          </p>
+
+          {/*
+            Вкладки + панель, один блок, одна поява. Активна вкладка зливається з панеллю.
+            Телефон/планшет: 4 картки в ряд над панеллю (іконка + коротка назва), активна
+            стікає в панель «шиєю» на всю свою ширину (Neck). Ряд урівень з краями панелі,
+            картки ділять ширину порівну, а довша підпис бере собі більше (min-w-min),
+            тож усі 4 вміщаються без прокрутки навіть на 320px.
+            Десктоп: кнопки зліва; активна на всю ширину заходить у панель,
+            на стику плавні увігнуті кути (Fillet).
+          */}
           <div
             {...reveal()}
-            className="mt-10 grid gap-6 lg:grid-cols-[19rem_1fr]"
+            className="mt-4 lg:grid lg:grid-cols-[19rem_1fr] lg:gap-6"
           >
-            {/* Телефон: сетка 2×2, все четыре вкладки видны сразу, большие зоны нажатия */}
             <div
               ref={tabsRef}
               role="tablist"
               aria-label={t.services.tabsLabel}
-              aria-orientation="vertical"
               onKeyDown={onKeyDown}
-              className="grid grid-cols-2 gap-2.5 lg:flex lg:flex-col lg:gap-3"
+              className="relative z-10 flex gap-1.5 pb-[22px] sm:gap-2 lg:flex-col lg:gap-3 lg:p-0"
             >
               {groups.map((item, index) => {
                 const selected = index === active;
                 const text = t.groups[item.id];
+                const GroupIcon = icons[item.icon];
                 return (
                   <button
                     key={item.id}
@@ -169,28 +279,57 @@ export function Services() {
                     aria-selected={selected}
                     aria-controls={`panel-${item.id}`}
                     tabIndex={selected ? 0 : -1}
-                    onClick={() => setActive(index)}
+                    onClick={() => open(index)}
                     className={cn(
-                      'flex min-h-14 items-center gap-3 rounded-2xl border-2 px-4 py-3 text-left font-display text-sm font-semibold transition-[background-color,color,border-color,scale] duration-200 active:scale-[0.97]',
-                      'lg:items-start lg:rounded-3xl lg:px-5 lg:py-4',
+                      /* Телефон: картка в ряду (іконка над підписом), не вужча за свій підпис */
+                      'group relative flex min-h-18 min-w-min flex-1 cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl border-2 px-1 py-2.5 text-center font-sans text-xs font-semibold whitespace-nowrap transition-[border-color] duration-200 max-[359px]:text-[11px]',
+                      'sm:flex-row sm:gap-2 sm:px-2 sm:text-sm',
+                      /* Десктоп: картка в колонці (номер + повна назва) */
+                      'lg:min-h-0 lg:min-w-0 lg:flex-none lg:items-start lg:justify-start lg:gap-3 lg:px-5 lg:py-4 lg:text-left lg:font-display lg:whitespace-normal',
                       selected
-                        ? 'border-lime-400 bg-lime-400 text-forest-950'
-                        : 'border-cream-50/20 text-cream-50 hover:border-cream-50/50',
+                        ? cn(
+                            'z-10 border-cream-50 bg-cream-50 text-forest-900',
+                            /* Десктоп: на всю ширину, через проміжок gap-6 і ще 2px у панель */
+                            'lg:-mr-6.5 lg:rounded-r-none lg:pr-11.5',
+                          )
+                        : 'border-cream-50/15 bg-cream-50/6 text-cream-50 hover:border-lime-400/60 lg:border-cream-50/20 lg:bg-transparent lg:hover:bg-cream-50/6',
                     )}
                   >
+                    {selected && (
+                      <>
+                        {/* Над першою вкладкою кута немає: там верхній край панелі */}
+                        {index > 0 && <Fillet above className="bottom-full" />}
+                        <Fillet className="top-full" />
+                        <Neck first={index === 0} last={index === groups.length - 1} />
+                      </>
+                    )}
+                    {/* Телефон: іконка і коротка назва */}
+                    <GroupIcon
+                      aria-hidden
+                      className={cn(
+                        'size-5 shrink-0 lg:hidden',
+                        selected ? 'text-forest-600' : 'text-lime-400/80',
+                      )}
+                    />
+                    <span className="leading-tight lg:hidden">{text.short}</span>
+                    {/* Десктоп: номер */}
                     <span
                       className={cn(
-                        'text-xs tabular-nums lg:pt-0.5',
-                        selected ? 'text-forest-700' : 'text-cream-50/50',
+                        'mt-0.5 hidden shrink-0 text-xs tabular-nums lg:inline',
+                        selected ? 'text-forest-600' : 'text-cream-50/50',
                       )}
                     >
                       0{index + 1}
                     </span>
-                    <span className="lg:hidden">{text.short}</span>
-                    <span className="hidden leading-snug lg:block">
+                    <span className="hidden min-w-0 flex-1 text-sm leading-snug font-semibold lg:block">
                       {text.title}
                       {text.subtitle && (
-                        <span className="mt-0.5 block text-xs font-medium opacity-70">
+                        <span
+                          className={cn(
+                            'mt-0.5 block text-xs font-medium',
+                            selected ? 'text-forest-600' : 'text-cream-50/60',
+                          )}
+                        >
                           {text.subtitle}
                         </span>
                       )}
@@ -200,15 +339,23 @@ export function Services() {
               })}
             </div>
 
-            <div className="relative mt-3 lg:mt-0">
-              {/* Мінімальне замовлення: плашка лежить на межі зеленого фону і білої панелі */}
-              <p className="absolute top-0 left-1/2 z-10 -translate-x-1/2 -translate-y-1/2 rounded-full bg-lime-400 px-4 py-2 text-sm whitespace-nowrap text-forest-900/70 ring-1 ring-forest-900/10 sm:right-9 sm:left-auto sm:translate-x-0">
+            <div className="flex flex-col lg:relative lg:block">
+              {/* Мінімальне замовлення. Телефон: плашка під прайсом. Десктоп: на верхньому краї панелі */}
+              <p className="order-last mt-3 self-start rounded-full bg-lime-400 px-4 py-2 text-sm text-forest-900/70 ring-1 ring-forest-900/10 lg:absolute lg:top-0 lg:right-9 lg:z-10 lg:mt-0 lg:-translate-y-1/2 lg:whitespace-nowrap">
                 {t.services.minOrder}{' '}
-                <span className="font-display font-semibold text-forest-900">
+                <span className="font-display font-semibold whitespace-nowrap text-forest-900">
                   {t.common.from} {money(MIN_ORDER)} {t.common.currency}
                 </span>
               </p>
-              <div className="rounded-leaf relative overflow-hidden bg-cream-50 p-5 pt-9 text-ink-900 shadow-lift sm:p-9 sm:pt-12">
+              <div
+                className={cn(
+                  'relative overflow-hidden bg-cream-50 p-5 pt-7 text-ink-900 shadow-lift max-lg:-mt-0.5 sm:p-9 lg:min-h-full lg:pt-12',
+                  /* Телефон: шия заходить на 2px під ряд карток (-mt-0.5), кути панелі завжди закруглені */
+                  'rounded-[1.25rem_1.25rem_2.5rem_0.75rem] lg:rounded-leaf',
+                  /* Десктоп: перша вкладка продовжує верхній край панелі, кут там прямий */
+                  active === 0 && 'lg:rounded-tl-none!',
+                )}
+              >
                 {/* Водяний знак з номером категорії */}
                 <span
                   aria-hidden
