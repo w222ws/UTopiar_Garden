@@ -1,15 +1,24 @@
 import { useEffect } from 'react';
 import { Footer } from './components/layout/Footer';
 import { Header } from './components/layout/Header';
-import { NotFound } from './components/NotFound';
-import { ServicePage } from './components/ServicePage';
-import { Home } from './pages/Home';
 import { I18nContext, type Bundle } from './i18n';
+import type { PageView } from './pages';
 import { initReveal } from './lib/reveal';
 import type { Route } from './lib/routes';
 
-/* Одна сторінка сайту. Однаково рендериться на сервері (prerender) і в браузері (гідрація). */
-export default function App({ route, bundle }: { route: Route; bundle: Bundle }) {
+/*
+  Одна сторінка сайту. Однаково рендериться на сервері (prerender) і в браузері (гідрація).
+  View — вміст сторінки, вже завантажений окремим чанком (src/pages/index.ts).
+*/
+export default function App({
+  route,
+  bundle,
+  View,
+}: {
+  route: Route;
+  bundle: Bundle;
+  View: PageView;
+}) {
   const { lang, page } = route;
 
   /* Після гідрації: плавна поява блоків при скролі */
@@ -21,9 +30,7 @@ export default function App({ route, bundle }: { route: Route; bundle: Bundle })
     >
       <Header />
       <main>
-        {page.kind === 'home' && <Home />}
-        {page.kind === 'service' && <ServicePage id={page.id} />}
-        {page.kind === 'notFound' && <NotFound />}
+        <View page={page} />
       </main>
       <Footer />
     </I18nContext.Provider>

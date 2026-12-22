@@ -10,6 +10,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { inCharset } from './font-charset.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.join(ROOT, 'dist');
@@ -29,11 +30,12 @@ const manifest = JSON.parse(
   await fs.readFile(path.join(DIST, '.vite', 'manifest.json'), 'utf8'),
 );
 
-const { render, STATIC_PAGES, BUNDLE_SOURCES, SITE_URL, renderSitemap, renderLlms } =
+const { render, STATIC_PAGES, BUNDLE_SOURCES, PAGE_SOURCES, SITE_URL, renderSitemap, renderLlms } =
   await import(pathToFileURL(path.join(SSR, 'entry-server.js')).href);
 
-/* <link rel="modulepreload"> для чанка мови: браузер тягне його паралельно з основним JS */
-function preloadTags(lang) {
+/* <link rel="modulepreload"> для чанків мови й виду сторінки (з їхніми залежностями):
+   браузер тягне їх паралельно з основним JS, а не після нього */
+function preloadTags(lang, kind) {
   const files = new Set();
   const walk = (key) => {
     const chunk = manifest[key];
@@ -41,21 +43,46 @@ function preloadTags(lang) {
     files.add(chunk.file);
     for (const dep of chunk.imports ?? []) walk(dep);
   };
-  walk(BUNDLE_SOURCES[lang]);
-  if (files.size === 0) fail(`у manifest немає чанка мови ${lang} (${BUNDLE_SOURCES[lang]})`);
+  for (const [what, key] of [['мови ' + lang, BUNDLE_SOURCES[lang]], ['сторінки ' + kind, PAGE_SOURCES[kind]]]) {
+    const before = files.size;
+    walk(key);
+    if (!manifest[key]) fail(`у manifest немає чанка ${what} (${key})`);
+    if (files.size === before && !manifest[key].isEntry && !files.has(manifest[key].file)) fail(`порожній чанк ${what}`);
+  }
   return [...files].map((file) => `<link rel="modulepreload" crossorigin href="/${file}" />`);
 }
 
-/* Шрифти Onest і Unbounded (кирилиця + латиниця: у латиниці пробіл і цифри, тож вона потрібна завжди)
-   вантажимо одразу, а не після CSS. Усі 4 файли приходять разом, і текст верстається один раз,
-   а не перебудовується після кожного шрифту. */
+/* Шрифти Onest і Unbounded (по одному файлу, npm run fonts) вантажимо одразу, а не після CSS:
+   обидва приходять разом, і текст верстається один раз. */
 const fontFiles = (await fs.readdir(path.join(DIST, 'assets'))).filter((f) =>
-  /^(onest|unbounded)-(cyrillic|latin)-wght-normal-[\w-]+\.woff2$/.test(f),
+  /^(onest|unbounded)-[\w-]+\.woff2$/.test(f),
 );
-if (fontFiles.length !== 4) fail(`очікував 4 шрифти (кирилиця і латиниця) в dist/assets, знайшов ${fontFiles.length}`);
+if (fontFiles.length !== 2) fail(`очікував 2 шрифти (onest, unbounded) в dist/assets, знайшов ${fontFiles.length}`);
 const fontTags = fontFiles
   .map((f) => `<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/${f}" />`)
   .join('\n    ');
+
+/*
+  CSS сайту (~17 КБ gzip) вбудовуємо прямо в HTML: сторінка малюється без окремого запиту,
+  який блокує показ. Відвідувач з пошуку зазвичай дивиться 1–2 сторінки, тож кеш файлу майже нічого не дає.
+*/
+const cssLinks = [...template.matchAll(/<link rel="stylesheet"[^>]*href="\/(assets\/[^"]+\.css)"[^>]*>/g)];
+if (cssLinks.length !== 1) fail(`очікував 1 CSS у шаблоні, знайшов ${cssLinks.length}`);
+const css = await fs.readFile(path.join(DIST, cssLinks[0][1]), 'utf8');
+if (css.includes('</style')) fail('у CSS є «</style», вбудувати не можна');
+const inlineCss = (html) => html.replace(cssLinks[0][0], () => `<style>${css}</style>`);
+
+/* Символи, яких немає у шрифтах (scripts/font-charset.mjs): покажуться системним шрифтом */
+const missingChars = new Map();
+const checkChars = (html, file) => {
+  const text = html
+    .replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<[^>]+>/g, ' ')
+    .replace(/&[a-z]+;|&#\d+;/g, ' ');
+  for (const ch of text) {
+    if (/\s/.test(ch) || /\p{Extended_Pictographic}|\uFE0F/u.test(ch) || inCharset(ch)) continue;
+    if (!missingChars.has(ch)) missingChars.set(ch, file);
+  }
+};
 
 /* Підстановки рядками-функціями: «$» у тексті не зламає replace */
 const put = (html, search, value) => html.replace(search, () => value);
@@ -74,8 +101,10 @@ for (const entry of STATIC_PAGES) {
     : out.replace(/[ \t]*<!--preloader-->[\s\S]*?<!--\/preloader-->\n?/g, '');
   if (lang === 'ru') out = out.replace('Завантаження…', 'Загрузка…');
 
-  out = put(out, '<!--app-head-->', [head, ...preloadTags(lang)].join('\n    '));
+  out = put(out, '<!--app-head-->', [head, ...preloadTags(lang, entry.page.kind)].join('\n    '));
   out = put(out, '<!--app-fonts-->', fontTags);
+  out = inlineCss(out);
+  checkChars(html, entry.file);
   out = put(
     out,
     '<div id="root"><!--app-html--></div>',
@@ -103,4 +132,7 @@ await fs.writeFile(
 await fs.rm(path.join(DIST, '.vite'), { recursive: true, force: true });
 await fs.rm(SSR, { recursive: true, force: true });
 
+for (const [ch, file] of missingChars) {
+  console.warn(`! символу «${ch}» (U+${ch.codePointAt(0).toString(16)}, ${file}) немає у шрифтах: додайте його в scripts/font-charset.mjs і запустіть npm run fonts`);
+}
 console.log(`✓ prerender: ${count} сторінок, sitemap.xml, robots.txt, llms.txt`);

@@ -10,7 +10,8 @@ npm run dev      # разработка (страница рендерится �
 npm run build    # tsc → клиент → SSR → prerender в dist/
 npm run preview  # посмотреть готовый dist/
 npm run lint
-npm run images   # после замены фото: нарезает лёгкие версии (hero, плитки галереи)
+npm run images   # после замены фото: нарезает лёгкие версии (hero, плитки галереи, до/после)
+npm run fonts    # шрифты: один файл на шрифт, только нужные символы и толщины
 ```
 
 ## Страницы
@@ -35,6 +36,8 @@ npm run images   # после замены фото: нарезает лёгки
 | `src/seo/head.ts` | `<head>`: title, canonical, hreflang, OG, JSON-LD; sitemap и llms.txt |
 | `src/entry-server.tsx` + `scripts/prerender.mjs` | рендер каждой страницы в `dist/<путь>/index.html` |
 | `src/entry-client.tsx` | гидрация; язык и страница берутся из `data-lang` / `data-page` на `#root` |
+| `src/pages/index.ts` | содержимое страницы — отдельный чанк по типу (главная / услуга / 404): страница услуги не грузит код главной |
+| `scripts/fonts.mjs`, `font-charset.mjs` | шрифты Onest и Unbounded: символы и диапазон толщин. prerender предупредит, если в тексте символ, которого нет в шрифте |
 | `src/lib/track.ts` | цель `contact_click` (телефон / Telegram / Viber / WhatsApp) для GA4 или GTM |
 
 ## Частые правки
@@ -42,6 +45,10 @@ npm run images   # после замены фото: нарезает лёгки
 **Цена услуги** — `src/config/services.ts`.
 
 **Фото** — заменить файл в `src/assets/` (hero.avif, works/NN.avif), затем `npm run images`: сайт показывает уменьшенные копии, оригинал открывается только в полноэкранном просмотре.
+
+**Фото на страницах услуг** — подбираются по теме из галереи: теги фото в `TAGS` (`src/data/works.ts`), темы услуг в `THEME` (`src/components/ServicePage.tsx`).
+
+**Скорость** — CSS встраивается прямо в HTML (prerender), шрифты и чанки языка/страницы получают preload. Экран загрузки только на главной и не дольше 1,2 с.
 
 **Анимации появления** — без библиотек: `{...reveal(0.1)}` на блоке (`src/lib/reveal.ts`), сама анимация в `src/index.css`.
 

@@ -1,9 +1,22 @@
 /* ==========================================================================
-   Шрифты (самохостинг через fontsource, есть кириллица)
-   npm i @fontsource-variable/unbounded @fontsource-variable/onest
+   Шрифти: по одному файлу, лише потрібні символи й товщини (npm run fonts, scripts/fonts.mjs).
+   font-weight 100 900: браузер не домальовує «фальшивий» жирний, а зайва товщина
+   просто впирається в межу файлу (Onest 400–600, Unbounded 500–800).
    ========================================================================== */
-@import '@fontsource-variable/unbounded';
-@import '@fontsource-variable/onest';
+@font-face {
+  font-family: 'Unbounded Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('./assets/fonts/unbounded.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Onest Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('./assets/fonts/onest.woff2') format('woff2');
+}
 
 @import 'tailwindcss';
 

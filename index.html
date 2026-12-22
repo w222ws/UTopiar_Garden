@@ -149,7 +149,8 @@
     <div id="root"><!--app-html--></div>
 
     <!--preloader-->
-    <!-- Прибирає екран завантаження, коли готові сторінка, шрифти й головне фото (від 600 мс до 2,5 с) -->
+    <!-- Прибирає екран завантаження, коли готові шрифти й головне фото (від 250 мс до 1,2 с).
+         Не чекаємо всю сторінку (window.load): на мобільному інтернеті це секунди спіннера. -->
     <script>
       (function () {
         var html = document.documentElement;
@@ -160,8 +161,8 @@
         }
 
         var started = performance.now();
-        var MIN = 600;
-        var MAX = 2500;
+        var MIN = 250;
+        var MAX = 1200;
         var finished = false;
 
         function finish() {
@@ -179,11 +180,6 @@
             }, 1800);
           }, wait);
         }
-
-        var loaded = new Promise(function (resolve) {
-          if (document.readyState === 'complete') resolve();
-          else window.addEventListener('load', resolve, { once: true });
-        });
 
         function fonts() {
           if (!document.fonts || !document.fonts.load) return Promise.resolve();
@@ -210,7 +206,7 @@
           });
         }
 
-        loaded.then(fonts).then(heroImage).then(finish);
+        Promise.all([fonts(), heroImage()]).then(finish);
         setTimeout(finish, MAX);
       })();
     </script>

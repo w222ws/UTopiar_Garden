@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import {
   PiArrowRightBold,
   PiCaretDownBold,
@@ -12,10 +13,10 @@ import {
   type ServiceId,
 } from '../config/services';
 import { MIN_ORDER, contacts, linkProps } from '../config/site';
-import { gallery } from '../data/works';
+import { gallery, type Photo, type PhotoTag } from '../data/works';
 import { useI18n } from '../i18n';
 import { priceText } from '../lib/price';
-import { homePath, servicePath } from '../lib/routes';
+import { homePath, servicePath, type Page } from '../lib/routes';
 
 const wrap = 'mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8';
 
@@ -25,14 +26,67 @@ const messengerButtons = [
   { c: contacts.whatsapp, Icon: FaWhatsapp },
 ];
 
-/* 4 фото робіт; для різних послуг різний набір, щоб сторінки не були однакові */
-function pickPhotos(id: ServiceId, count = 4) {
-  if (gallery.length === 0) return [];
-  const start = (SERVICE_IDS.indexOf(id) * 3) % gallery.length;
-  return Array.from(
-    { length: Math.min(count, gallery.length) },
-    (_, i) => gallery[(start + i) % gallery.length].thumb,
-  );
+/*
+  Які фото з галереї підходять послузі, від найточнішої теми до найближчої.
+  Спершу беруться ВСІ фото першої теми, потім наступної і так до 4 штук.
+  Послуги без запису (щомісячний догляд, мийка плитки) показують мікс з усієї галереї.
+*/
+const THEME: Partial<Record<ServiceId, PhotoTag[]>> = {
+  niwaki: ['niwaki', 'topiary'],
+  topiary: ['topiary', 'niwaki'],
+  trees: ['niwaki', 'topiary'],
+  shrubs: ['topiary', 'niwaki'],
+  thuja: ['thuja', 'topiary'],
+  hedge: ['thuja', 'topiary'],
+  spraying: ['thuja', 'topiary'],
+  mowing: ['lawn', 'thuja'],
+  scarify: ['lawn', 'thuja'],
+  feeding: ['lawn', 'thuja'],
+  seeding: ['lawn', 'thuja'],
+  weeds: ['lawn', 'thuja'],
+  cleanup: ['lawn', 'thuja'],
+};
+
+/* Детермінований генератор: сервер (prerender) і перший кліентський рендер дають однаковий HTML */
+const seeded = (seed: number) => () => {
+  seed = (seed + 0x6d2b79f5) | 0;
+  let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+
+const shuffle = <T,>(items: T[], rnd: () => number) => {
+  const out = [...items];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(rnd() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+};
+
+/*
+  4 фото робіт з галереї. Усередині теми порядок випадковий, тож щоразу різні фото,
+  але тема не губиться: на сторінці нівакі спочатку всі нівакі, потім найближче (топіарні форми).
+*/
+function pickPhotos(id: ServiceId, rnd: () => number, count = 4) {
+  const total = Math.min(count, gallery.length);
+  const chosen: Photo[] = [];
+  for (const tag of THEME[id] ?? []) {
+    const group = shuffle(
+      gallery.filter((p) => p.tags.includes(tag) && !chosen.includes(p)),
+      rnd,
+    );
+    chosen.push(...group.slice(0, total - chosen.length));
+  }
+  if (chosen.length < total) {
+    chosen.push(
+      ...shuffle(
+        gallery.filter((p) => !chosen.includes(p)),
+        rnd,
+      ).slice(0, total - chosen.length),
+    );
+  }
+  return shuffle(chosen, rnd);
 }
 
 /*
@@ -46,7 +100,15 @@ export function ServicePage({ id }: { id: ServiceId }) {
   const text = pages[id];
   const name = t.serviceNames[id];
   const sp = t.servicePage;
-  const photos = pickPhotos(id);
+  /* HTML збирається з фіксованим набором (SEO, без стрибка при гідрації), а в браузері
+     після завантаження набір міняється на випадковий: щоразу інші фото */
+  const [photos, setPhotos] = useState(() =>
+    pickPhotos(id, seeded(SERVICE_IDS.indexOf(id) + 1)),
+  );
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => setPhotos(pickPhotos(id, Math.random)));
+    return () => cancelAnimationFrame(frame);
+  }, [id]);
   const related = servicesInGroup(service.group).filter((s) => s.id !== id);
 
   return (
@@ -128,10 +190,14 @@ export function ServicePage({ id }: { id: ServiceId }) {
               <p className="relative mt-4 text-sm text-cream-100/85">
                 {sp.priceHint}
               </p>
-              <p className="relative mt-3 inline-block rounded-full bg-cream-50/10 px-3 py-1 text-xs text-cream-100/80">
-                {sp.minOrder}: {t.common.from} {money(MIN_ORDER)}{' '}
-                {t.common.currency}
-              </p>
+              {/* Мінімальне замовлення лише там, де послуга сама дешевша за нього
+                  (на абонементі від 4 000 грн рядок «від 2 000» нічого не означає) */}
+              {(service.price ?? 0) < MIN_ORDER && (
+                <p className="relative mt-3 inline-block rounded-full bg-cream-50/10 px-3 py-1 text-xs text-cream-100/80">
+                  {sp.minOrder}: {t.common.from} {money(MIN_ORDER)}{' '}
+                  {t.common.currency}
+                </p>
+              )}
 
               <p className="relative mt-6 font-display text-sm font-semibold">
                 {sp.bookTitle}
@@ -229,13 +295,15 @@ export function ServicePage({ id }: { id: ServiceId }) {
               </a>
             </div>
             <ul className="mt-8 grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-4">
-              {photos.map((src, index) => (
+              {photos.map((photo, index) => (
                 <li
-                  key={src}
+                  key={photo.thumb}
                   className="aspect-square overflow-hidden rounded-2xl bg-forest-800 sm:rounded-3xl"
                 >
                   <img
-                    src={src}
+                    src={photo.thumb}
+                    srcSet={`${photo.small} 320w, ${photo.thumb} 480w`}
+                    sizes="(min-width: 1152px) 270px, (min-width: 768px) 24vw, 48vw"
                     alt={`${t.works.photoAlt} ${index + 1}`}
                     width={480}
                     height={480}
@@ -289,4 +357,9 @@ export function ServicePage({ id }: { id: ServiceId }) {
       </section>
     </>
   );
+}
+
+/** Для завантажувача сторінок (src/pages/index.ts) */
+export function ServicePageView({ page }: { page: Page }) {
+  return page.kind === 'service' ? <ServicePage id={page.id} /> : null;
 }

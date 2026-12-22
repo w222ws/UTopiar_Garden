@@ -10,6 +10,7 @@ import { createRoot, hydrateRoot } from 'react-dom/client';
 import './index.css';
 import App from './App';
 import { loadBundle } from './i18n';
+import { loadPage } from './pages';
 import { isLang, pageFromKey, parsePath, type Route } from './lib/routes';
 import { initGoals } from './lib/track';
 
@@ -23,7 +24,8 @@ const route: Route = prerendered
 
 initGoals();
 
-loadBundle(route.lang).then((bundle) => {
+/* Мова й вміст сторінки — окремі чанки, вантажаться паралельно (prerender ставить на них modulepreload) */
+Promise.all([loadBundle(route.lang), loadPage(route.page)]).then(([bundle, View]) => {
   /* Лише dev: заголовок вкладки й мова, бо <head> заповнює prerender */
   if (import.meta.env.DEV) {
     import('./seo/head').then(({ pageMeta }) => {
@@ -34,7 +36,7 @@ loadBundle(route.lang).then((bundle) => {
 
   const app = (
     <StrictMode>
-      <App route={route} bundle={bundle} />
+      <App route={route} bundle={bundle} View={View} />
     </StrictMode>
   );
 

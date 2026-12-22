@@ -1,6 +1,7 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { PiArrowDownBold, PiMapPinFill } from 'react-icons/pi';
-import hero640 from '../../assets/hero/640.avif';
+import hero480 from '../../assets/hero/480.avif';
+import hero720 from '../../assets/hero/720.avif';
 import hero960 from '../../assets/hero/960.avif';
 import { useI18n } from '../../i18n';
 import { cn } from '../../lib/cn';
@@ -93,7 +94,7 @@ function HeroPhoto({ bright, alt }: { bright: boolean; alt: string }) {
       {/* 640px для телефонів, 960px для решти. Оригінал (1920px) у бандл не йде */}
       <img
         src={hero960}
-        srcSet={`${hero640} 640w, ${hero960} 960w`}
+        srcSet={`${hero480} 480w, ${hero720} 720w, ${hero960} 960w`}
         sizes="(min-width: 1024px) 510px, calc(100vw - 2rem)"
         alt={alt}
         width={960}

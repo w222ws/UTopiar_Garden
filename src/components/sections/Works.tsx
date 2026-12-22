@@ -5,7 +5,10 @@ import {
   PiArrowUpBold,
   PiXBold,
 } from 'react-icons/pi';
-import { compare, gallery } from '../../data/works';
+import { compare, gallery, type ResponsiveImage } from '../../data/works';
+
+/* Слайдер «до/після» на всю ширину контейнера */
+const COMPARE_SIZES = '(min-width: 1152px) 1088px, calc(100vw - 2rem)';
 import { useI18n } from '../../i18n';
 import { cn } from '../../lib/cn';
 import { reveal } from '../../lib/reveal';
@@ -13,7 +16,7 @@ import { reveal } from '../../lib/reveal';
 const wrap = 'mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8';
 
 
-function Compare({ before, after }: { before: string; after: string }) {
+function Compare({ before, after }: { before: ResponsiveImage; after: ResponsiveImage }) {
   const { t } = useI18n();
   const box = useRef<HTMLDivElement>(null);
 
@@ -30,7 +33,9 @@ function Compare({ before, after }: { before: string; after: string }) {
       className="group/cmp rounded-leaf relative aspect-[4/3] overflow-hidden bg-forest-950 shadow-lift [--pos:50%] select-none sm:aspect-[16/10] lg:aspect-[16/9]"
     >
       <img
-        src={after}
+        src={after.src}
+        srcSet={after.srcSet || undefined}
+        sizes={after.srcSet ? COMPARE_SIZES : undefined}
         alt={t.works.afterAlt}
         draggable={false}
         loading="lazy"
@@ -38,7 +43,9 @@ function Compare({ before, after }: { before: string; after: string }) {
         className="absolute inset-0 size-full object-cover"
       />
       <img
-        src={before}
+        src={before.src}
+        srcSet={before.srcSet || undefined}
+        sizes={before.srcSet ? COMPARE_SIZES : undefined}
         alt={t.works.beforeAlt}
         draggable={false}
         loading="lazy"
@@ -185,7 +192,7 @@ function Gallery({ onOpen }: { onOpen: (i: number) => void }) {
   const { t } = useI18n();
   return (
     <ul className="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-5">
-      {gallery.map(({ thumb }, i) => (
+      {gallery.map(({ thumb, small }, i) => (
         <li key={thumb}>
           <button
             type="button"
@@ -195,6 +202,8 @@ function Gallery({ onOpen }: { onOpen: (i: number) => void }) {
           >
             <img
               src={thumb}
+              srcSet={`${small} 320w, ${thumb} 480w`}
+              sizes="(min-width: 1152px) 216px, (min-width: 768px) 19vw, 48vw"
               alt={`${t.works.photoAlt} ${i + 1}`}
               width={480}
               height={480}
