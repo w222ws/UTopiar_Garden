@@ -4,7 +4,7 @@
 export const SITE_URL = 'https://utopiar-garden.dp.ua';
 
 export const BRAND = 'UTopiar Garden';
-/** Коротка назва: у <title>, щоб ключ влазив у видачу Google */
+/** Скорочення: лише як alternateName у schema.org. У <title>, og:title і twitter:title завжди повна назва BRAND, щоб Google не підміняв її */
 export const BRAND_SHORT = 'UTG';
 
 /** Код Google Search Console (meta google-site-verification). Порожньо = тег не виводиться. */

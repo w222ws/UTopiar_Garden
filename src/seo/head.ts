@@ -53,7 +53,7 @@ export function pageMeta({ lang, page }: Route, { dict, pages }: Bundle): PageMe
   if (page.kind === 'service') {
     const text = pages[page.id];
     return {
-      title: `${text.title} | ${BRAND_SHORT}`,
+      title: `${text.title} | ${BRAND}`,
       description: text.description,
       path: routePath(lang, page),
       indexable: true,
@@ -280,7 +280,7 @@ export function renderHead(route: Route, bundle: Bundle): string {
       ? { ogTitle: dict.meta.ogTitle, ogDescription: dict.meta.ogDescription }
       : page.kind === 'service'
         ? {
-            ogTitle: `${bundle.pages[page.id].h1} | ${BRAND_SHORT}`,
+            ogTitle: `${bundle.pages[page.id].h1} | ${BRAND}`,
             ogDescription: `${bundle.pages[page.id].lead} ${dict.meta.ogCta}`,
           }
         : { ogTitle: meta.title, ogDescription: meta.description };
